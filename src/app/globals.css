@@ -757,3 +757,8 @@ h4 {
 @media (prefers-reduced-motion: reduce) {
   .dsheet-cell { transition: none; }
 }
+
+/* Lenis smooth scroll (components SmoothScroll): let it own the easing instead of CSS. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
