@@ -16,11 +16,11 @@ export default function Hero() {
   const logo = getAsset("ventures-primary-dark");
   const logoSrc = logo?.file ?? FALLBACK_LOGO;
   return (
-    <header id="top" className="mb-[var(--section-gap)] scroll-mt-20" aria-labelledby="hero-title">
+    <header id="top" className="mb-[var(--section-gap)] flex min-h-[calc(100svh-3rem)] scroll-mt-20 flex-col justify-center" aria-labelledby="hero-title">
       <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
         <div>
           <p className="gn-eyebrow mb-5">CORPORATE IDENTITY · BRAND SYSTEM</p>
-          <h1 id="hero-title" className="text-[clamp(2.5rem,7vw,5.25rem)] leading-[1.02]">
+          <h1 id="hero-title" className="text-[min(clamp(2.5rem,7vw,5.25rem),9svh)] leading-[1.02]">
             The system behind GN <span style={GRADIENT_TEXT}>Ventures.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--b-muted)] md:text-lg">
@@ -48,7 +48,7 @@ export default function Hero() {
           className="mx-auto w-full max-w-[26rem] lg:max-w-none"
         />
       </div>
-      <nav aria-label="Departments" className="mt-12">
+      <nav aria-label="Departments" className="mt-[min(3rem,4svh)]">
         <p className="gn-eyebrow mb-4">The six departments</p>
         <ul className="flex flex-wrap gap-3">
           {DEPARTMENT_ORDER.map((id) => {
