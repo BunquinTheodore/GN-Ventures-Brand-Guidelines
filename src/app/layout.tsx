@@ -12,6 +12,7 @@ import {
 } from "next/font/google";
 import FxProvider from "@/components/fx/FxProvider";
 import "./globals.css";
+import { SmoothScroll } from "@/components/shell/SmoothScroll";
 
 /* Core families: the shared GN type system. */
 const josefin = Josefin_Sans({ subsets: ["latin"], weight: ["300", "400"], display: "swap", variable: "--font-josefin" });
@@ -78,6 +79,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={FONT_VARS} style={{ colorScheme: "dark" }}>
       <body>
+        <SmoothScroll />
         <a href="#main" className="skip-link">
           Skip to content
         </a>

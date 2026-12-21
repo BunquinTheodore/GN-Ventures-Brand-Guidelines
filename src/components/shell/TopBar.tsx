@@ -51,31 +51,42 @@ function useDrawerBehavior(
   }, [open, onClose, drawer, opener]);
 }
 
+/** Shared GN burger: three lines that morph into an X while the button is expanded. */
 function MenuIcon() {
   return (
-    <span aria-hidden="true" className="flex flex-col gap-1.5">
-      <span className="block h-0.5 w-5 bg-current" />
-      <span className="block h-0.5 w-5 bg-current" />
-      <span className="block h-0.5 w-5 bg-current" />
+    <span aria-hidden="true" className="gn-burger">
+      <span />
+      <span />
+      <span />
     </span>
   );
 }
 
 interface DrawerProps {
+  readonly open: boolean;
   readonly drawer: RefObject<HTMLDivElement | null>;
   readonly onClose: () => void;
 }
 
 /** Overlay and dialog. Rendered OUTSIDE the header: backdrop-filter would make the header its containing block. */
-function Drawer({ drawer, onClose }: DrawerProps) {
+function Drawer({ open, drawer, onClose }: DrawerProps) {
+  // Always mounted so it can slide shut; inert keeps the closed drawer out of reach.
   return (
-    <div className="fixed inset-0 top-[var(--topbar-h)] z-50 lg:hidden">
+    <div
+      inert={!open}
+      // Visible at once on open (focus moves in straight away); hidden only after the slide-out.
+      className={`fixed inset-0 top-[var(--topbar-h)] z-50 transition-[visibility] duration-0 lg:hidden ${
+        open ? "visible" : "invisible delay-300 motion-reduce:delay-0"
+      }`}
+    >
       <button
         type="button"
         aria-label="Close navigation"
         tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 bg-[color-mix(in_srgb,var(--deep)_70%,transparent)]"
+        className={`absolute inset-0 bg-[color-mix(in_srgb,var(--deep)_70%,transparent)] transition-opacity duration-300 motion-reduce:transition-none ${
+          open ? "opacity-100" : "opacity-0"
+        }`}
       />
       <div
         id="mobile-nav"
@@ -83,7 +94,9 @@ function Drawer({ drawer, onClose }: DrawerProps) {
         role="dialog"
         aria-modal="true"
         aria-label="On this page"
-        className="gn-glass gn-nav-surface absolute inset-y-0 right-0 w-[min(22rem,88vw)] overflow-y-auto rounded-none border-y-0 border-r-0 p-3"
+        className={`gn-glass gn-nav-surface absolute inset-y-0 right-0 w-[min(22rem,88vw)] overflow-y-auto overscroll-contain rounded-none border-y-0 border-r-0 p-3 transition-[translate,opacity] duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          open ? "translate-x-0 opacity-100" : "translate-x-8 opacity-0"
+        }`}
         style={{ "--nav-mix": "94%" } as CSSProperties}
       >
         <p className="gn-eyebrow px-3 pb-2 pt-2 text-[var(--fog-dim)]">On this page</p>
@@ -107,7 +120,8 @@ export default function TopBar() {
     <>
       <header className="gn-glass gn-nav-surface fixed inset-x-0 top-0 z-50 flex h-[var(--topbar-h)] items-center justify-between gap-1 rounded-none border-x-0 border-t-0 px-3 lg:hidden">
         <Wordmark />
-        <p className="gn-nav-link min-w-0 flex-1 truncate pr-2 text-right text-[var(--fog-dim)]" aria-live="off">
+        {/* Hidden on the narrowest phones, where only a couple of letters fit. */}
+        <p className="gn-nav-link min-w-0 flex-1 truncate pr-2 text-right text-[var(--fog-dim)] max-[359px]:invisible" aria-live="off">
           {label ? `${label.num} ${label.title}` : ""}
         </p>
         <SoundToggle floating={false} />
@@ -119,12 +133,12 @@ export default function TopBar() {
           aria-controls="mobile-nav"
           aria-label={open ? "Close navigation" : "Open navigation"}
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-[var(--fog)] hover:bg-[color-mix(in_srgb,#fff_8%,transparent)]"
+          className="gn-burger-btn inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--fog)] hover:bg-[color-mix(in_srgb,#fff_8%,transparent)]"
         >
           <MenuIcon />
         </button>
       </header>
-      {open ? <Drawer drawer={drawer} onClose={close} /> : null}
+      <Drawer open={open} drawer={drawer} onClose={close} />
     </>
   );
 }
