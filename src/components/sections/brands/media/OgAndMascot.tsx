@@ -3,7 +3,7 @@ import { getAsset } from "@/content/assets";
 import { Card, Img, SubHeading } from "../parts";
 
 const NOTES: readonly { readonly n: string; readonly title: string; readonly body: string }[] = [
-  { n: "1", title: "Size", body: "1200 x 630. The file is app/opengraph-image.png on the live site." },
+  { n: "1", title: "Size", body: "1200 x 630. The file is app/opengraph-image.jpg on the live site." },
   { n: "2", title: "Base", body: "Background token #0a0a0f, the same ink as the page." },
   { n: "3", title: "Logo", body: "The GN Media lockup. Never stretched, never recolored." },
   { n: "4", title: "Safe area", body: "Keep text and logo clear of the outer edge, links crop on some feeds." },

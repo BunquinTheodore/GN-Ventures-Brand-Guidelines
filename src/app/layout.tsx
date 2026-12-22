@@ -33,7 +33,7 @@ const DESCRIPTION =
 
 const SITE_URL = "https://gn-ventures-brand-guidelines.vercel.app";
 
-/* The link preview (opengraph-image.png, twitter-image.png) and the tab icons (favicon.ico,
+/* The link preview (opengraph-image.jpg, twitter-image.jpg) and the tab icons (favicon.ico,
    icon.png, apple-icon.png) live in this folder and are the GN Ventures logo. */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
