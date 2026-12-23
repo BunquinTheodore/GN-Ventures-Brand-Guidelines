@@ -50,6 +50,8 @@ export interface BackgroundInput {
   /** Pointer in -1..1 on both axes (y up). */
   readonly pointerX: number;
   readonly pointerY: number;
+  /** Pixels the center of the system sits right of the middle of the screen. */
+  readonly shift: number;
 }
 
 export interface BackgroundScene {
@@ -188,7 +190,15 @@ export function createBackgroundScene(pixelRatio: number): BackgroundScene {
   const focusPoint = new Vector3();
   const position = new Vector3();
   const lookOffset = new Vector3();
-  const state = { active: -1, pulse: 0, focusMix: 0, scroll: 0, px: 0, py: 0, distanceScale: 1 };
+  const state = { active: -1, pulse: 0, focusMix: 0, scroll: 0, px: 0, py: 0, shift: -1, width: 1, height: 1, distanceScale: 1 };
+
+  const updateShift = (dt: number, shift: number): void => {
+    // The first frame starts where it belongs; only later changes glide.
+    const next = state.shift < 0 ? shift : damp(state.shift, shift, 2.5, dt);
+    if (Math.abs(next - state.shift) < 0.1) return;
+    state.shift = next;
+    camera.setViewOffset(state.width, state.height, -next, 0, state.width, state.height);
+  };
 
   const updateBodies = (dt: number, elapsed: number): void => {
     rigs.forEach((rig, index) => {
@@ -257,6 +267,9 @@ export function createBackgroundScene(pixelRatio: number): BackgroundScene {
     camera,
     resize(width, height, ratio) {
       camera.aspect = width / height;
+      state.width = width;
+      state.height = height;
+      state.shift = -1;
       camera.updateProjectionMatrix();
       state.distanceScale = camera.aspect < 1 ? 1 + (1 - camera.aspect) * 0.75 : 1;
       stars.materials.forEach((material) => {
@@ -272,6 +285,7 @@ export function createBackgroundScene(pixelRatio: number): BackgroundScene {
       state.scroll = damp(state.scroll, clamp(input.scroll, 0, 1), 3, dt);
       state.px = damp(state.px, input.pointerX, 3, dt);
       state.py = damp(state.py, input.pointerY, 3, dt);
+      updateShift(dt, input.shift);
       updateCamera(dt, elapsed);
       updateBodies(dt, elapsed);
       updateCore(dt, elapsed);

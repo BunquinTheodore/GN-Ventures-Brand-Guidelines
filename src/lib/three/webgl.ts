@@ -2,14 +2,6 @@
 
 let cachedSupport: boolean | null = null;
 
-export function prefersReducedMotion(): boolean {
-  try {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch {
-    return false;
-  }
-}
-
 /** True when a WebGL context can be created. The result is cached. */
 export function isWebGLSupported(): boolean {
   if (cachedSupport !== null) return cachedSupport;

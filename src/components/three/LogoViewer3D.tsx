@@ -84,8 +84,8 @@ export default function LogoViewer3D({ items }: LogoViewer3DProps) {
           src={selected.src}
           alt={disabled ? `${selected.label} logo` : ''}
           draggable={false}
-          className="absolute inset-0 h-full w-full object-contain transition-opacity duration-500"
-          style={{ opacity: effective === 'ready' ? 0 : 1 }}
+          className="absolute inset-0 h-full w-full object-contain transition-[opacity,visibility] duration-500"
+          style={effective === 'ready' ? { opacity: 0, visibility: 'hidden' } : undefined}
         />
         <div ref={hostRef} className="absolute inset-0" />
       </div>

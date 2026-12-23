@@ -11,12 +11,17 @@ import {
 } from 'three';
 import { PLATE_FRAGMENT, PLATE_VERTEX } from './shaders';
 import { disposeAll } from './dispose';
+import { lerp } from './math';
 
 /** Plate edge length in world units. The camera is fitted to this. */
 export const PLATE_SIZE = 1.7;
 const CORNER_RADIUS = 0.16;
 const DEPTH = 0.07;
 const BEVEL = 0.022;
+/** With no pointer on it the plate rests: a faint glare in the corners, so the logo shows its true colours. */
+const REST_LIGHT = [-0.55, 0.6] as const;
+const REST_SWEEP = 1.22;
+const REST_GLARE = 0.3;
 
 export interface Plate {
   /** Rotate / float this group. */
@@ -26,8 +31,8 @@ export interface Plate {
   readonly keyLight: DirectionalLight;
   readonly faceMaterial: ShaderMaterial;
   setTexture(texture: Texture | null): void;
-  /** Light position / sheen uniforms from a pointer in -1..1. */
-  setSheen(pointerX: number, pointerY: number, sweep: number): void;
+  /** Glare from a pointer in -1..1. `near` is 0 when the pointer is elsewhere and 1 when it is on the plate. */
+  setSheen(pointerX: number, pointerY: number, near: number, drift: number): void;
   dispose(): void;
 }
 
@@ -56,7 +61,8 @@ function createFaceMaterial(): ShaderMaterial {
       uHasMap: { value: 0 },
       uSize: { value: PLATE_SIZE },
       uLight: { value: [0, 0] },
-      uSweep: { value: 0.7 },
+      uSweep: { value: REST_SWEEP },
+      uGlare: { value: REST_GLARE },
     },
   });
 }
@@ -103,9 +109,10 @@ export function createPlate(): Plate {
       uniforms.uMap.value = texture;
       uniforms.uHasMap.value = texture ? 1 : 0;
     },
-    setSheen(pointerX, pointerY, sweep) {
-      uniforms.uLight.value = [pointerX * 1.1, pointerY * 1.1];
-      uniforms.uSweep.value = sweep;
+    setSheen(pointerX, pointerY, near, drift) {
+      uniforms.uLight.value = [lerp(REST_LIGHT[0], pointerX * 1.1, near), lerp(REST_LIGHT[1], pointerY * 1.1, near)];
+      uniforms.uSweep.value = lerp(REST_SWEEP, 0.7 + pointerX * 0.6 - pointerY * 0.3, near) + drift;
+      uniforms.uGlare.value = lerp(REST_GLARE, 1, near);
       keyLight.position.set(pointerX * 2.5 + 0.5, pointerY * 2 + 1.5, 3);
     },
     dispose() {
