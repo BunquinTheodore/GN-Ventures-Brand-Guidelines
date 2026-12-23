@@ -102,6 +102,7 @@ uniform float uHasMap;
 uniform float uSize;
 uniform vec2 uLight;
 uniform float uSweep;
+uniform float uGlare;
 varying vec2 vPos;
 varying vec3 vNormalV;
 varying vec3 vViewDir;
@@ -121,7 +122,7 @@ void main() {
   float topGlow = smoothstep(0.35, 1.0, uv.y) * 0.05;
 
   vec3 sheen = vec3(1.0, 1.0, 0.92) * (spec * 0.55 + band * 0.2) + vec3(0.78, 0.95, 0.31) * fresnel * 0.18 + topGlow;
-  gl_FragColor = vec4(base + sheen, 1.0);
+  gl_FragColor = vec4(base + sheen * uGlare, 1.0);
   ${COLORSPACE}
 }
 `;

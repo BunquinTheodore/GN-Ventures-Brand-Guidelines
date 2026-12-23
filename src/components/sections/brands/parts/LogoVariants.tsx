@@ -1,5 +1,5 @@
 import { DerivedTag } from "@/components/ui";
-import type { AssetKind, BrandAsset } from "@/content/asset-types";
+import type { AssetKind, AssetSource, BrandAsset } from "@/content/asset-types";
 import { VECTOR_STATUS } from "@/content/assets";
 import type { BrandId } from "@/content/types";
 import {
@@ -74,15 +74,22 @@ export function LogoVariantGrid({ brand }: { readonly brand: BrandId }) {
   );
 }
 
+/** What each source tag means. Only the ones a brand uses are explained. */
+const SOURCE_MEANS: Readonly<Record<AssetSource, string>> = {
+  original: "Files tagged Original came from the owner or the live site.",
+  master: "Files tagged GN master are all drawn from the same logo.",
+  derived: "Derived files were generated for this guide from an original (background removed, recolored, cropped or traced) and are never official.",
+};
+
 export function LogoProvenance({ brand }: { readonly brand: BrandId }) {
   const rows = variantAssets(brand);
   const vector = VECTOR_STATUS[brand];
+  const sources = (["original", "master", "derived"] as const).filter((s) => rows.some((a) => a.source === s));
   return (
     <div>
-      <SubHeading>Original versus derived</SubHeading>
+      <SubHeading>{vector.status === "master" ? "Where the files come from" : "Original versus derived"}</SubHeading>
       <p className="mb-4 max-w-3xl text-base leading-relaxed text-[var(--b-muted)]">
-        Files tagged Original came from the owner or the live site. Derived files were generated for this guide from an original
-        (background removed, recolored, cropped or traced) and are never official. {vector.note}
+        {[...sources.map((s) => SOURCE_MEANS[s]), vector.note].join(" ")}
       </p>
       <div className="overflow-x-auto rounded-[var(--b-radius)] border border-[var(--b-border)]">
         <table className="w-full min-w-[40rem] border-collapse text-left text-sm">

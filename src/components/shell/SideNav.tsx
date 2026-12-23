@@ -20,8 +20,8 @@ export default function SideNav({ collapsed, onToggle }: SideNavProps) {
       )}
       style={{ "--nav-mix": "82%" } as CSSProperties}
     >
-      <div className={cn("flex items-center px-3 pt-3", collapsed ? "justify-center" : "justify-between")}>
-        {collapsed ? null : <Wordmark />}
+      <div className={cn("flex items-center px-3 pt-3", collapsed ? "flex-col gap-1" : "justify-between")}>
+        <Wordmark compact={collapsed} />
         <button
           type="button"
           data-sfx="toggle"

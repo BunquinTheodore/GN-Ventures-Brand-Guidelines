@@ -2,6 +2,8 @@ import { Badge, GlowCard, SectionShell, SwatchCard } from "@/components/ui";
 import type { Swatch } from "@/content/types";
 import { Dot, Split, SpecTable, SubHead } from "./Parts";
 
+const LOGO_LIME: Swatch = { name: "Logo lime", hex: "#CAF14A", role: "The gn and the word in all five GN logos", group: "Lime" };
+
 const LIMES: readonly Swatch[] = [
   { name: "Media lime", hex: "#B0E62F", role: "GN Media accent", group: "Lime" },
   { name: "Club lime", hex: "#C6F24E", role: "GN Club accent. Mid-range, so the proposed canonical value", group: "Lime" },
@@ -24,7 +26,8 @@ const AMBERS: readonly Swatch[] = [
 ];
 
 const GRADIENTS: readonly Swatch[] = [
-  { name: "Umbrella gradient", css: "linear-gradient(90deg, #33C7E0, #C6F24E, #F2B84E)", role: "Proposed: cyan, lime, amber, left to right. Mirrors the logo frame stroke", group: "Gradient" },
+  { name: "Logo edge", css: "linear-gradient(90deg, #05BEE6, #39E4E5 18%, #64E8BE 32%, #8BEA9A 44%, #AEEA79 56%, #CCEA5B 68%, #E6DC3E 82%, #FCD323)", role: "The frame of all five GN logos, cyan #05BEE6 to amber #FCD323", group: "Gradient" },
+  { name: "Umbrella gradient", css: "linear-gradient(90deg, #33C7E0, #C6F24E, #F2B84E)", role: "Proposed for interfaces: cyan, lime, amber, left to right", group: "Gradient" },
   { name: "Media gradient", css: "linear-gradient(90deg, #3ED6D6, #B0E62F, #F2C14E)", role: "GN Media: cyan, lime, amber", group: "Gradient" },
   { name: "Labs gradient", css: "linear-gradient(90deg, #17C9E2, #F5DC2C)", role: "GN Labs: 90 degrees, cyan to amber", group: "Gradient" },
 ];
@@ -91,7 +94,7 @@ function CanonicalCard() {
       <div className="h-32 rounded-[var(--b-radius)] border border-[var(--b-border)]" style={{ background: "#C6F24E" }} aria-hidden="true" />
       <p className="font-mono text-3xl text-[var(--b-fg)]">#C6F24E</p>
       <p className="text-[0.9375rem] leading-relaxed text-[var(--b-muted)]">
-        The five sampled limes span Media&apos;s #B0E62F to Labs&apos; #CAF14A. GN Club&apos;s value is mid-range, so it is proposed as the single umbrella lime. This needs owner sign-off before any department changes its own token.
+        The five interface limes span Media&apos;s #B0E62F to Labs&apos; #CAF14A. GN Club&apos;s value is mid-range, so it is proposed as the single umbrella lime for interfaces. This needs owner sign-off before any department changes its own token. The logo lime does not change.
       </p>
     </GlowCard>
   );
@@ -104,15 +107,15 @@ export default function ColorCore() {
       num="09"
       eyebrow="Foundations"
       title="Core colors"
-      lead="There is no official umbrella palette. This one is derived from the family sites: one lime, a cyan range, an amber range and the gradient from the logo frame. Click any swatch to copy its value."
+      lead="There is no official umbrella palette. This one is derived from the family sites: one lime, a cyan range, an amber range and one gradient. The logo colors are fixed and the same in all five GN logos. Click any swatch to copy its value."
     >
       <div>
-        <SubHead title="The lime" note="Five departments sample five slightly different limes. They are close, not identical." />
+        <SubHead title="The lime" note="All five GN logos share one lime, #CAF14A. The interface limes of the departments are close to it, not identical." />
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
           <CanonicalCard />
           <div className="space-y-5">
             <LimeBar />
-            <SwatchGrid swatches={LIMES} cols="sm:grid-cols-2 xl:grid-cols-3" />
+            <SwatchGrid swatches={[LOGO_LIME, ...LIMES]} cols="sm:grid-cols-2 xl:grid-cols-3" />
           </div>
         </div>
       </div>
@@ -123,14 +126,14 @@ export default function ColorCore() {
           <SwatchGrid swatches={CYANS} cols="grid-cols-2" />
         </div>
         <div>
-          <SubHead title="Amber range" note="Sampled #F2B84E to #F5DC2C. Academy's logo amber (#F8D028) is deliberately not a UI token." />
+          <SubHead title="Amber range" note="Sampled #F2B84E to #F5DC2C. The logo amber (#FCD323) is deliberately not a UI token." />
           <SwatchGrid swatches={AMBERS} cols="grid-cols-2 sm:grid-cols-3" />
         </div>
       </Split>
 
       <div>
-        <SubHead title="Signature gradient" note="Left to right: cyan, lime, amber, the same stroke as the logo frame. Keep it to the logo frame and thin edges." />
-        <SwatchGrid swatches={GRADIENTS} cols="md:grid-cols-3" />
+        <SubHead title="Signature gradient" note="Left to right: cyan, lime, amber. The logo frame has its own fixed stops. Keep the gradient to the logo frame and thin edges." />
+        <SwatchGrid swatches={GRADIENTS} cols="sm:grid-cols-2 xl:grid-cols-4" />
       </div>
 
       <div>

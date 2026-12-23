@@ -8,8 +8,8 @@ const PITCH_PER_PIXEL = 0.006;
 const REACH = 1.2;
 
 export interface PlateInputTracker {
-  /** Read one frame of input and consume pending drag deltas and reset. */
-  sample(): Omit<PlateFrameInput, 'nudge'>;
+  /** Read one frame of input and consume pending drag deltas and reset. `near` is 1 with the pointer on the plate. */
+  sample(): Omit<PlateFrameInput, 'nudge'> & { readonly near: number };
   requestReset(): void;
   dispose(): void;
 }
@@ -22,6 +22,7 @@ export interface PlateInputTracker {
 export function createPlateInput(container: HTMLElement, onActivity: () => void = () => undefined): PlateInputTracker {
   let pointerX = 0;
   let pointerY = 0;
+  let near = 0;
   let dragging = false;
   let activeId = -1;
   let lastX = 0;
@@ -38,6 +39,7 @@ export function createPlateInput(container: HTMLElement, onActivity: () => void 
     const reach = Math.max(rect.width, rect.height, 1) * REACH;
     pointerX = clamp((event.clientX - (rect.left + rect.width / 2)) / reach, -1, 1);
     pointerY = clamp(-(event.clientY - (rect.top + rect.height / 2)) / reach, -1, 1);
+    near = clamp(2 - Math.max(Math.abs(pointerX), Math.abs(pointerY)) * REACH * 2, 0, 1);
     if (dragging && event.pointerId === activeId) {
       pendingYaw += (event.clientX - lastX) * YAW_PER_PIXEL;
       pendingPitch += (event.clientY - lastY) * PITCH_PER_PIXEL;
@@ -68,6 +70,7 @@ export function createPlateInput(container: HTMLElement, onActivity: () => void 
     if (event.pointerType === 'touch') {
       pointerX = 0;
       pointerY = 0;
+      near = 0;
     }
     onActivity();
   };
@@ -75,6 +78,7 @@ export function createPlateInput(container: HTMLElement, onActivity: () => void 
   const onLeave = (): void => {
     pointerX = 0;
     pointerY = 0;
+    near = 0;
     onActivity();
   };
   const onDouble = (): void => {
@@ -91,7 +95,7 @@ export function createPlateInput(container: HTMLElement, onActivity: () => void 
 
   return {
     sample() {
-      const frame = { pointerX, pointerY, dragging, dragYaw: pendingYaw, dragPitch: pendingPitch, reset: pendingReset };
+      const frame = { pointerX, pointerY, near, dragging, dragYaw: pendingYaw, dragPitch: pendingPitch, reset: pendingReset };
       pendingYaw = 0;
       pendingPitch = 0;
       pendingReset = false;

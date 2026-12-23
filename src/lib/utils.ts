@@ -27,6 +27,7 @@ export async function copyText(text: string): Promise<boolean> {
     }
   }
   if (typeof document === "undefined") return false;
+  const focused = document.activeElement;
   const area = document.createElement("textarea");
   area.value = text;
   area.setAttribute("readonly", "");
@@ -39,5 +40,6 @@ export async function copyText(text: string): Promise<boolean> {
     return false;
   } finally {
     document.body.removeChild(area);
+    if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
   }
 }

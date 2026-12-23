@@ -1,5 +1,5 @@
 import { PerspectiveCamera, Scene, type CanvasTexture } from 'three';
-import { fitDistance, nearestTurn } from './math';
+import { damp, fitDistance, nearestTurn } from './math';
 import { createPlate, PLATE_SIZE } from './plate';
 import { createPlateInput } from './plateInput';
 import {
@@ -38,6 +38,8 @@ const FOV = 35;
 const FIT_SIZE = PLATE_SIZE * 1.25;
 const SWAP_FLOURISH = 7.5;
 const FLOAT_AMPLITUDE = 0.03;
+/** How fast the glare comes up under the pointer and dies down again (per second). */
+const GLARE_SPEED = 5;
 
 const MAX_PLATE_DPR = 1.5;
 /** Below these the springs count as at rest (radians, radians per second). */
@@ -81,6 +83,7 @@ export function createPlateStage(options: PlateStageOptions): PlateStageHandle {
   const textures = new Map<string, CanvasTexture>();
   let motion = createPlateMotion();
   let pendingNudge = 0;
+  let near = 0;
   let currentSrc = '';
   let hasTexture = false;
   let disposed = false;
@@ -103,8 +106,9 @@ export function createPlateStage(options: PlateStageOptions): PlateStageHandle {
       const rotation = plateRotation(motion);
       plate.group.rotation.set(rotation.x, rotation.y, Math.sin(elapsed * 0.6) * 0.015);
       plate.group.position.y = Math.sin(elapsed * 0.9) * FLOAT_AMPLITUDE;
-      plate.setSheen(sampled.pointerX, sampled.pointerY, 0.7 + sampled.pointerX * 0.6 - sampled.pointerY * 0.3 + Math.sin(elapsed * 0.6) * 0.15);
-      return isPlateAnimating(motion, config, sampled.dragging);
+      near = damp(near, sampled.near, GLARE_SPEED, dt);
+      plate.setSheen(sampled.pointerX, sampled.pointerY, near, Math.sin(elapsed * 0.6) * 0.15);
+      return isPlateAnimating(motion, config, sampled.dragging) || Math.abs(near - sampled.near) > 0.01;
     },
     render(renderer) {
       renderer.render(scene, camera);

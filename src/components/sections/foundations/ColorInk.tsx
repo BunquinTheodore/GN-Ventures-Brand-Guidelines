@@ -100,7 +100,7 @@ function GlassDemos() {
         >
           <GlowCard className="!p-4">
             <p className="font-ui text-sm font-semibold text-[var(--b-fg)]">{s.name}</p>
-            <p className="mt-1 text-[0.8125rem] leading-snug text-[var(--b-muted)]">{s.recipe}</p>
+            <p className="mt-1 text-[0.8125rem] leading-snug text-[var(--b-fg)]">{s.recipe}</p>
           </GlowCard>
         </div>
       ))}

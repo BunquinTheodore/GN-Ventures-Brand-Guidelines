@@ -5,7 +5,7 @@ export type BadgeTone = "accent" | "cyan" | "amber" | "neutral" | "danger";
 
 const TONES: Readonly<Record<BadgeTone, string>> = {
   accent:
-    "text-[var(--b-accent)] border-[color-mix(in_srgb,var(--b-accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--b-accent)_12%,transparent)]",
+    "text-[var(--b-tone-1,var(--b-accent))] border-[color-mix(in_srgb,var(--b-accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--b-accent)_12%,transparent)]",
   // Text stays --b-fg (always readable); the tone only tints the border and fill. Mazal and Academy
   // remap --b-tone-2/-3 to neutral because their accent-2/-3 slots carry restricted meaning.
   cyan:

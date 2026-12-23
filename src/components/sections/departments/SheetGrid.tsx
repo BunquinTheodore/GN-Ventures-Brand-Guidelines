@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { PART_LABELS, PART_ORDER } from "../brands/parts/shared";
 import type { ChapterPartKey } from "../brands/parts/shared";
 import CellPreview, { cellSummary } from "./cellPreview";
-import { DETAIL_ID } from "./SheetTabs";
 import {
   cellKey, cellName, columnLetter, DEPARTMENTS, moveCell, rowEdge, rowNumber, sameCell, sheetCorner,
 } from "./selection";
@@ -22,7 +21,7 @@ interface SheetGridProps {
 type Select = (next: CellRef) => void;
 
 const HEAD_CLS =
-  "dsheet-head flex min-h-11 items-center gap-2 px-3 font-ui text-[0.8125rem] font-medium uppercase tracking-[0.1em] transition-colors";
+  "dsheet-head flex min-h-11 items-center gap-1.5 px-2.5 font-ui text-[0.8125rem] font-medium uppercase tracking-[0.08em] transition-colors";
 
 const accentVar = (brand: DepartmentId) => ({ "--dsheet-accent": BRANDS[brand].accent }) as CSSProperties;
 

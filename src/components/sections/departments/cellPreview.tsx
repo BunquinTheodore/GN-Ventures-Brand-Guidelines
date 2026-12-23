@@ -8,7 +8,7 @@ import type { DepartmentId } from "./selection";
 const MAX_DOTS = 5;
 const MAX_TEXT = 72;
 
-const LOGO_KINDS: readonly AssetKind[] = ["primary", "on-light", "mono-white", "mono-ink", "horizontal", "square", "mark"];
+const LOGO_KINDS: readonly AssetKind[] = ["primary", "on-light", "mono-white", "mono-ink", "horizontal", "badge", "square", "mark"];
 const IMAGERY_KINDS: readonly AssetKind[] = ["og", "mascot"];
 const APPLICATION_KINDS: readonly AssetKind[] = ["app-icon", "og"];
 

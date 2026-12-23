@@ -105,8 +105,8 @@ function DifferencesTable() {
         </table>
       </div>
       <p className="mt-4 text-[var(--b-muted)]">
-        Shared across all: the gradient-frame logo plate, Poppins for UI, Manrope for body, and the dark ink
-        base (Academy offers it as an alternate).
+        Shared across all: Poppins for UI, Manrope for body, and the dark ink base (Academy offers it as an
+        alternate). Media, Academy, Club and Labs also share the GN Ventures logo and swap only the word.
       </p>
     </GlowCard>
   );

@@ -8,15 +8,15 @@ import { BRANDS } from "@/content/brands";
 import { thumbFor } from "@/content/thumbs";
 import type { BrandId } from "@/content/types";
 import { LogoImg, SubHead } from "./parts";
+import WordSwap from "./WordSwap";
 
 const VIEWER_ORDER: readonly BrandId[] = ["ventures", "media", "academy", "club", "labs", "mazal", "commune"];
-const SHARED_FRAME: readonly BrandId[] = ["ventures", "media", "academy", "club", "labs"];
 
 const ANATOMY: readonly { readonly n: string; readonly title: string; readonly body: string }[] = [
-  { n: "1", title: "The gn", body: "Lowercase, geometric, neon lime. Never retyped, never recoloured." },
-  { n: "2", title: "The word", body: "Small bold caps tucked beside or below the gn. This is the only part that changes between departments." },
-  { n: "3", title: "The frame", body: "Rounded rectangle. Its stroke runs left to right from cyan to lime to amber." },
-  { n: "4", title: "The plate", body: "Solid black. The primary lockup lives on ink, never on a light surface." },
+  { n: "1", title: "The gn", body: "Lowercase, geometric, lime #CAF14A. Never retyped, never recoloured." },
+  { n: "2", title: "The word", body: "Small bold caps in the same lime, under the n and beside the tail of the g. This is the only part that changes between departments." },
+  { n: "3", title: "The frame", body: "Rounded rectangle. Its stroke runs left to right from cyan #05BEE6 through lime to amber #FCD323." },
+  { n: "4", title: "The plate", body: "Solid black. The primary lockup lives on ink, never on a light surface. On dark backgrounds the frame may carry a soft glow of its own colours." },
 ];
 
 function viewerItems() {
@@ -32,12 +32,13 @@ function altFor(id: BrandId): string {
 
 export default function Logo() {
   const items = viewerItems();
+  const primary = getAsset("ventures-primary-dark");
   return (
     <SectionShell
       id="logo"
       num="03"
       eyebrow="Logo"
-      title="One lockup, six words"
+      title="One lockup, five words"
       lead={
         <p>
           Every GN logo is the same lockup. The lime gn, the rounded gradient frame and the black plate stay fixed. A department swaps the
@@ -51,7 +52,7 @@ export default function Logo() {
             <LogoImg id="ventures-primary-dark" alt="GN Ventures logo" sizes="224px" />
           </div>
           <div>
-            <SubHead aside={<DerivedTag kind="original" note="Original raster file from the owner" />}>Lockup anatomy</SubHead>
+            <SubHead aside={<DerivedTag kind={primary?.source} note={primary?.provenance} />}>Lockup anatomy</SubHead>
             <ol className="grid gap-3">
               {ANATOMY.map((a) => (
                 <li key={a.n} className="flex gap-3">
@@ -69,13 +70,7 @@ export default function Logo() {
 
         <GlowCard>
           <SubHead aside={<Badge tone="neutral">Rule</Badge>}>Departments swap the word</SubHead>
-          <ul className="grid grid-cols-5 gap-2 sm:gap-3">
-            {SHARED_FRAME.map((id) => (
-              <li key={id} className="overflow-hidden rounded-[var(--b-radius)] bg-black">
-                <LogoImg id={`${id}-primary-dark`} alt={altFor(id)} sizes="(min-width: 1024px) 8vw, 18vw" />
-              </li>
-            ))}
-          </ul>
+          <WordSwap />
           <p className="mt-4 text-base text-[var(--b-muted)]">
             Ventures, Media, Academy, Club and Labs share one frame, one gn and one gradient. Mazal and GN Commune are departments too and
             carry their own artwork: Mazal leads with the M, Commune with its line illustration. Their chapters in Part II cover both.

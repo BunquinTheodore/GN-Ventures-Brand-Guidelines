@@ -16,7 +16,7 @@ interface Usage {
 }
 
 const USAGES: readonly Usage[] = [
-  { title: "Logo frame", body: "The stroke of the rounded plate. Left to right: cyan, lime, amber.", ok: true },
+  { title: "Logo frame", body: "The stroke of the rounded plate, in the shared logo colors. Left to right: cyan, lime, amber.", ok: true },
   { title: "Thin edges", body: "Hairline rules and 1 to 2px accents under headings.", ok: true },
   { title: "Display accent", body: "One short word of a headline, large sizes only.", ok: true },
   { title: "Body text or large fills", body: "Keep the gradient off paragraphs and full-bleed backgrounds.", ok: false },

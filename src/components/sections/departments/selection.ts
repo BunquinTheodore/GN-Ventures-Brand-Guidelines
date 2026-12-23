@@ -7,6 +7,9 @@ export type DepartmentId = Exclude<BrandId, "ventures">;
 
 export const DEPARTMENTS: readonly DepartmentId[] = ["media", "academy", "club", "labs", "mazal", "commune"];
 
+/** The pane under the sheet that shows the selected part. Links to a department land on it. */
+export const DETAIL_ID = "departments-detail";
+
 export interface CellRef {
   readonly brand: DepartmentId;
   readonly part: ChapterPartKey;

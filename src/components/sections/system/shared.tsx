@@ -76,11 +76,14 @@ interface TableProps {
   readonly className?: string;
 }
 
-/** Compact, accessible usage table with a horizontally scrollable wrapper on phones. */
+/**
+ * Compact, accessible usage table. Two columns always fit. Three keep room for their sentences and scroll
+ * sideways on a phone; inside a half-width card on a laptop they fit too, so no column is ever hidden there.
+ */
 export function UsageTable({ caption, head, rows, className }: TableProps) {
   return (
     <div className={cn("overflow-x-auto rounded-[var(--b-radius)] border border-[var(--b-border)]", className)}>
-      <table className="w-full min-w-[34rem] border-collapse text-left text-[0.9375rem]">
+      <table className={cn("w-full border-collapse text-left text-[0.9375rem]", head.length > 2 && "min-w-[34rem] lg:min-w-[23.5rem]")}>
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="bg-[color-mix(in_srgb,var(--b-fg)_6%,transparent)]">

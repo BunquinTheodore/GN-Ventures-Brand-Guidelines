@@ -1,11 +1,31 @@
-import { Badge, Button, DerivedTag } from "@/components/ui";
-import type { BrandAsset } from "@/content/asset-types";
+import { Badge, DerivedTag, DownloadButton } from "@/components/ui";
+import type { AssetSource, BrandAsset, VectorStatus } from "@/content/asset-types";
 import { MISSING_ASSETS, VECTOR_STATUS, assetsFor } from "@/content/assets";
 import { previewFor } from "@/content/previews";
 import { PartFrame, SubHeading, brandOf, dimensions, formatBytes, type ChapterPartProps } from "./shared";
 
 const PREVIEWABLE = new Set(["png", "jpg", "webp", "svg"]);
 const THUMB_PX = 48;
+
+const VECTOR_LABEL: Readonly<Record<VectorStatus, string>> = {
+  original: "Vectors original",
+  master: "One vector master",
+  traced: "Vectors traced",
+  placeholder: "Vectors pending",
+};
+
+/** "4 original, 22 from the GN master." Sources a brand does not have are left out. */
+function sourceSummary(assets: readonly BrandAsset[]): string {
+  const count = (source: AssetSource) => assets.filter((a) => a.source === source).length;
+  const derived = count("derived");
+  const parts = [
+    [count("original"), "original"],
+    [count("master"), "from the GN master"],
+    [derived, "derived"],
+  ] as const;
+  const list = parts.filter(([n]) => n > 0).map(([n, label]) => `${n} ${label}`).join(", ");
+  return derived > 0 ? `${list}. Derived files are never official.` : `${list}.`;
+}
 
 function Thumb({ asset }: { readonly asset: BrandAsset }) {
   if (!PREVIEWABLE.has(asset.format)) {
@@ -36,23 +56,23 @@ function fileName(asset: BrandAsset): string {
   return asset.file.split("/").pop() ?? asset.file;
 }
 
-/** Downloads: every file registered for this brand, tagged original or derived, with provenance. */
+/** Downloads: every file registered for this brand, tagged by source, with provenance. */
 export default function ChapterDownloads({ brand: id, className }: ChapterPartProps) {
   const brand = brandOf(id);
   const assets = assetsFor(id);
   const missing = MISSING_ASSETS.filter((m) => m.brand === id);
   const vector = VECTOR_STATUS[id];
-  const originals = assets.filter((a) => a.source === "original").length;
+  const trusted = vector.status === "original" || vector.status === "master";
   return (
     <PartFrame
       brand={id}
       part="downloads"
       title="Downloads"
-      lead={`${assets.length} files for ${brand.name}: ${originals} original, ${assets.length - originals} derived. Derived files are never official.`}
+      lead={`${assets.length} files for ${brand.name}: ${sourceSummary(assets)}`}
       className={className}
     >
       <p className="flex flex-wrap items-start gap-2 text-base leading-relaxed text-[var(--b-muted)]">
-        <Badge tone={vector.status === "original" ? "accent" : "amber"}>{vector.status === "original" ? "Vectors original" : "Vectors traced"}</Badge>
+        <Badge tone={trusted ? "accent" : "amber"}>{VECTOR_LABEL[vector.status]}</Badge>
         <span>{vector.note}</span>
       </p>
       <div className="overflow-x-auto rounded-[var(--b-radius)] border border-[var(--b-border)]">
@@ -80,9 +100,9 @@ export default function ChapterDownloads({ brand: id, className }: ChapterPartPr
                 <td className="p-3 font-mono text-xs text-[var(--b-muted)]">{formatBytes(a.bytes)}</td>
                 <td className="p-3"><DerivedTag kind={a.source} note={a.provenance} /></td>
                 <td className="p-3 text-right">
-                  <Button variant="outline" href={a.file} download={fileName(a)} aria-label={`Download ${a.label}`} className="min-h-11 px-4 text-xs">
+                  <DownloadButton variant="outline" href={a.file} fileName={fileName(a)} name={a.label} className="min-h-11 px-4 text-xs">
                     Download
-                  </Button>
+                  </DownloadButton>
                 </td>
               </tr>
             ))}

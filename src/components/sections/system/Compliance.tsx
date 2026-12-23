@@ -44,7 +44,7 @@ function TradeCard() {
 
 function GoldRule() {
   return (
-    <div data-brand="academy" className="space-y-3">
+    <div data-brand="academy" data-theme="dark" className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-ui text-xs font-medium uppercase tracking-[0.1em]" style={{ borderColor: "var(--b-accent-3)", color: "var(--b-accent-3)", background: "color-mix(in oklch, var(--b-accent-3) 12%, transparent)" }}>
           Verified credential
@@ -52,7 +52,7 @@ function GoldRule() {
         <code className="font-mono text-sm text-[var(--b-muted)]">oklch(0.665 0.115 79)</code>
       </div>
       <p className="text-[0.9375rem] text-[var(--b-muted)]">
-        Verified gold is used for a verified credential and nothing else. The logo amber (#F8D028) is deliberately not a token. Never use gold for decoration, prices or warnings.
+        Verified gold is used for a verified credential and nothing else. The logo amber (#FCD323) is deliberately not a token. Never use gold for decoration, prices or warnings.
       </p>
     </div>
   );

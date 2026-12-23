@@ -7,7 +7,7 @@ import { OKLCH, displayHex } from "./tokens";
 import VerifiedSeal from "./VerifiedSeal";
 
 const WHITE = "#FFFFFF";
-const LOGO_AMBER = "#F8D028";
+const LOGO_AMBER = "#FCD323";
 
 function ratioLabel(fg: string, bg: string): string {
   const r = contrastRatio(displayHex(fg), displayHex(bg));

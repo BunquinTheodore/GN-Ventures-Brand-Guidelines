@@ -11,6 +11,7 @@ import {
   Poppins,
 } from "next/font/google";
 import FxProvider from "@/components/fx/FxProvider";
+import { GnLoader } from "@/components/gn/gn-loader";
 import "./globals.css";
 import { SmoothScroll } from "@/components/shell/SmoothScroll";
 
@@ -33,7 +34,7 @@ const DESCRIPTION =
 
 const SITE_URL = "https://gn-ventures-brand-guidelines.vercel.app";
 
-/* The link preview (opengraph-image.png, twitter-image.png) and the tab icons (favicon.ico,
+/* The link preview (opengraph-image.jpg, twitter-image.jpg) and the tab icons (favicon.ico,
    icon.png, apple-icon.png) live in this folder and are the GN Ventures logo. */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={FONT_VARS} style={{ colorScheme: "dark" }}>
       <body>
+        <GnLoader />
         <SmoothScroll />
         <a href="#main" className="skip-link">
           Skip to content

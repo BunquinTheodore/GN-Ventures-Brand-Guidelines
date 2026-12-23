@@ -6,7 +6,9 @@ import { departmentIndex } from '@/lib/three/departments';
 import { createBackgroundScene, type BackgroundInput } from '@/lib/three/backgroundScene';
 import { scrollProgress } from '@/lib/three/math';
 import { BACKGROUND_DPR, BACKGROUND_DPR_LOW, BACKGROUND_FPS, createStage } from '@/lib/three/renderer';
-import { isWebGLSupported, prefersReducedMotion } from '@/lib/three/webgl';
+import { prefersReducedMotion } from '@/lib/motion';
+import { isWebGLSupported } from '@/lib/three/webgl';
+import { cn } from '@/lib/utils';
 
 /** Static underlay: shown before the canvas fades in and when WebGL is missing. */
 const FALLBACK_BACKGROUND =
@@ -27,6 +29,13 @@ function backgroundPixelRatio(): number {
   }
 }
 
+/** Beside the hero text the system turns in the gap in front of the logo plate, not behind the words. */
+function heroShift(): number {
+  const plate = document.querySelector('[data-hero-plate]')?.getBoundingClientRect();
+  const middle = window.innerWidth / 2;
+  return plate && plate.left > middle ? plate.left - middle : 0;
+}
+
 function sectionToIndex(id: string): number {
   return departmentIndex(brandForSection(id));
 }
@@ -41,6 +50,7 @@ function sectionToIndex(id: string): number {
 export default function BrandBackground() {
   const hostRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
+  const [atTop, setAtTop] = useState(true);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -48,19 +58,23 @@ export default function BrandBackground() {
     const reduced = prefersReducedMotion();
     const pixelRatio = backgroundPixelRatio();
     const background = createBackgroundScene(pixelRatio);
-    let input: BackgroundInput = { scroll: 0, pointerX: 0, pointerY: 0 };
+    let input: Omit<BackgroundInput, 'scroll' | 'shift'> = { pointerX: 0, pointerY: 0 };
 
     // Cached so the frame loop never reads layout (scrollHeight forces a reflow on a big DOM).
     let scrollY = window.scrollY;
     let viewportHeight = window.innerHeight;
     let documentHeight = document.documentElement.scrollHeight;
+    let shift = heroShift();
     const readScroll = (): number => scrollProgress(scrollY, viewportHeight, documentHeight);
+    const isAtTop = (): boolean => scrollY < viewportHeight / 2;
     const onScroll = (): void => {
       scrollY = window.scrollY;
+      setAtTop(isAtTop());
     };
     const measure = (): void => {
       viewportHeight = window.innerHeight;
       documentHeight = document.documentElement.scrollHeight;
+      shift = heroShift();
     };
     const sizeObserver = new ResizeObserver(measure);
     sizeObserver.observe(document.body);
@@ -76,7 +90,7 @@ export default function BrandBackground() {
       pauseOnScroll: true,
       reducedMotion: reduced,
       onResize: (width, height) => background.resize(width, height, pixelRatio),
-      onFrame: (dt, elapsed) => background.update(dt, elapsed, { ...input, scroll: readScroll() }),
+      onFrame: (dt, elapsed) => background.update(dt, elapsed, { ...input, scroll: readScroll(), shift: isAtTop() ? shift : 0 }),
       render: (renderer) => renderer.render(background.scene, background.camera),
     });
     if (!stage) {
@@ -102,7 +116,10 @@ export default function BrandBackground() {
       };
     };
     if (!reduced) window.addEventListener('pointermove', onPointer, { passive: true });
-    const frame = requestAnimationFrame(() => setReady(true));
+    const frame = requestAnimationFrame(() => {
+      setAtTop(isAtTop());
+      setReady(true);
+    });
 
     return () => {
       cancelAnimationFrame(frame);
@@ -124,8 +141,11 @@ export default function BrandBackground() {
     >
       <div
         ref={hostRef}
-        className="absolute inset-0 transition-opacity duration-1000 motion-reduce:transition-none"
-        style={{ opacity: ready ? 0.9 : 0 }}
+        // Bright only where nothing is written over it. Behind text it stays faint enough to read.
+        className={cn(
+          'absolute inset-0 transition-opacity duration-1000 motion-reduce:transition-none',
+          !ready ? 'opacity-0' : atTop ? 'opacity-35 lg:opacity-90' : 'opacity-30',
+        )}
       />
       <div className="absolute inset-0" style={{ background: VIGNETTE }} />
     </div>

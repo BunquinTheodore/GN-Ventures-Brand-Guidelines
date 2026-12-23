@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Badge, Button, GlowCard, SectionShell } from "@/components/ui";
 import { BRANDS } from "@/content/brands";
+import LoadingStill from "./LoadingStill";
 import { CardTitle, DEPARTMENTS, LogoImg, type Department } from "./shared";
 
 const GRAIN =
@@ -97,13 +98,11 @@ function MazalFormats() {
   );
 }
 
-function Splash() {
+function LoadingScreen() {
   return (
-    <Frame label="Splash screen: site name, logo, loader">
-      <div className="relative flex aspect-video flex-col items-center justify-center gap-4 overflow-hidden rounded-xl border border-[var(--glass-border)] bg-[var(--deep)]" role="img" aria-label="Splash screen with the GN Ventures logo, the site name GN Ventures Brand Guidelines and a loading bar">
-        <LogoImg id="ventures-horizontal" alt="" className="w-1/4" sizes="160px" />
-        <p className="font-display text-[clamp(0.7rem,1.6vw,1.1rem)] font-light uppercase tracking-[0.12em] text-[var(--fog)]">GN Ventures Brand Guidelines</p>
-        <span aria-hidden="true" className="block h-[3px] w-1/3 rounded-full" style={{ background: "var(--brand-gradient)" }} />
+    <Frame label="Loading screen: the logo on black, the same on all five GN sites">
+      <div role="img" aria-label="Loading screen with the GN Ventures logo on black">
+        <LoadingStill className="aspect-video overflow-hidden rounded-xl border border-[var(--glass-border)]" />
       </div>
     </Frame>
   );
@@ -129,7 +128,7 @@ export default function Applications() {
       num="20"
       eyebrow="Applications"
       title="The system in the wild"
-      lead={<p>Mock frames show the rules at work: a website hero per department, share cards, Mazal social formats, the splash screen and app icons. Every line of copy is from the brand facts, and every logo is the real file.</p>}
+      lead={<p>Mock frames show the rules at work: a website hero per department, share cards, Mazal social formats, the loading screen and app icons. Every line of copy is from the brand facts, and every logo is the real file.</p>}
     >
       <div>
         <CardTitle eyebrow="Websites" title="Hero per department" badge={<Badge tone="neutral">Mock</Badge>} />
@@ -150,8 +149,8 @@ export default function Applications() {
         </GlowCard>
         <div className="space-y-6">
           <GlowCard>
-            <CardTitle eyebrow="Loading" title="Splash screen" />
-            <Splash />
+            <CardTitle eyebrow="Loading" title="Loading screen" />
+            <LoadingScreen />
           </GlowCard>
           <GlowCard>
             <CardTitle eyebrow="Icons" title="App icons" />

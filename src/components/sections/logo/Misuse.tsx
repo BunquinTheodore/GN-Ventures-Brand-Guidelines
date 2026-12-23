@@ -30,7 +30,7 @@ const MISUSES: readonly Misuse[] = [
   {
     key: "shadow",
     title: "Do not add effects",
-    caption: "No drop shadows, glows, outlines or bevels on the logo.",
+    caption: "No drop shadows, glows, outlines or bevels on the logo. The only glow is the soft one of the frame on dark backgrounds.",
     stage: "bg-black",
     logo: "[filter:drop-shadow(8px_8px_0_var(--b-accent-3))]",
   },

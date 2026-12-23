@@ -50,7 +50,7 @@ interface TableProps {
 export function SpecTable({ caption, head, rows }: TableProps) {
   return (
     <div className="gn-glass overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
-      <table className="w-full min-w-[34rem] border-collapse text-left text-sm md:text-base">
+      <table className="w-full min-w-[34rem] border-collapse text-left text-sm md:text-base lg:min-w-[20rem]">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-[var(--b-border)]">

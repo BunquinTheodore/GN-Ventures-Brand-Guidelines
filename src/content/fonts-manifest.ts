@@ -60,7 +60,7 @@ export const FONTS_MANIFEST: readonly FontManifestEntry[] = [
       "labs",
       "mazal"
     ],
-    "note": "GN Labs uses it only for splash and labels; Mazal uses it on the web channel only."
+    "note": "GN Labs uses it only for labels; Mazal uses it on the web channel only."
   },
   {
     "family": "Manrope",
