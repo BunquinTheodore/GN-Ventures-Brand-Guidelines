@@ -3,7 +3,7 @@ import { Card, SubHeading } from "../parts";
 
 const SAMPLE = "Practical AI integrations for the way your team already works";
 
-/** Proves the Labs h1 rule: Manrope semibold, tracking-tight, balanced. Josefin is for splash and labels. */
+/** Proves the Labs h1 rule: Manrope semibold, tracking-tight, balanced. Josefin is for labels. */
 export default function HeadlineRule() {
   return (
     <section aria-labelledby="labs-h1-h" className="space-y-4">
@@ -28,7 +28,7 @@ export default function HeadlineRule() {
           </p>
           <p className="font-mono text-xs text-[var(--b-muted)]">Josefin Sans 300 caps: the Media and Club look</p>
           <p className="text-base text-[var(--b-muted)]">
-            In Labs, Josefin Sans appears only on the splash and in small labels such as the eyebrow above each part.
+            In Labs, Josefin Sans appears only in small labels such as the eyebrow above each part.
           </p>
         </Card>
       </div>

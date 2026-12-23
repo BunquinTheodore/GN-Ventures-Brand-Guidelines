@@ -4,7 +4,6 @@ import ActivationShowcase from "./club/ActivationShowcase";
 import AgencyVoice from "./club/AgencyVoice";
 import FullColorRule from "./club/FullColorRule";
 import GlassLab from "./club/GlassLab";
-import LogoStyles from "./club/LogoStyles";
 import TaglineRail from "./club/TaglineRail";
 
 /**
@@ -19,7 +18,6 @@ export default function ClubChapter({ onlyPart }: { readonly onlyPart?: ChapterP
       onlyPart={onlyPart}
       extras={{
         essence: <TaglineRail />,
-        logo: <LogoStyles />,
         color: <GlassLab />,
         voice: <AgencyVoice />,
         imagery: <FullColorRule />,

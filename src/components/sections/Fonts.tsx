@@ -1,41 +1,26 @@
 "use client";
 
-import { useState } from "react";
 import { BRANDS } from "@/content/brands";
 import { FONT_VIEWS, FONTS_ZIP, formatBytes, specimenFontFaceCss, type FontView } from "@/content/fonts";
 import { FONTS_TOTAL_BYTES } from "@/content/fonts-manifest";
-import { Badge, Button, GlowCard, SectionShell, toast } from "@/components/ui";
-import { sfx } from "@/lib/sfx";
-import { copyText } from "@/lib/utils";
+import { findSection } from "@/content/nav";
+import { Badge, DownloadButton, GlowCard, SectionShell, SwapLabel } from "@/components/ui";
+import { useCopy } from "@/lib/useConfirm";
 
 const PANGRAM = "The quick brown fox jumps over the lazy dog 0123456789";
 const FACE_CSS = specimenFontFaceCss();
 
 function CopySnippet({ snippet, family }: { readonly snippet: string; readonly family: string }) {
-  const [done, setDone] = useState(false);
-
-  async function onCopy() {
-    const ok = await copyText(snippet);
-    if (!ok) {
-      sfx.play("error");
-      toast.show("Copy failed. Select the snippet and copy manually.", "error");
-      return;
-    }
-    sfx.play("copy");
-    toast.show(`Copied next/font snippet for ${family}`);
-    setDone(true);
-    window.setTimeout(() => setDone(false), 1400);
-  }
-
+  const { outcome, copy } = useCopy();
   return (
     <button
       type="button"
-      data-sfx="copy"
-      onClick={onCopy}
+      data-sfx="none"
+      onClick={() => copy(snippet, `the next/font snippet for ${family}`)}
       aria-label={`Copy next/font snippet for ${family}`}
-      className="min-h-11 rounded-md border border-[var(--b-border)] bg-[color-mix(in_srgb,var(--b-fg)_7%,transparent)] px-3 font-ui text-xs font-medium uppercase tracking-[0.1em] text-[var(--b-accent)] transition-colors hover:border-[var(--b-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-accent)]"
+      className="min-h-11 rounded-md border border-[var(--b-border)] bg-[color-mix(in_srgb,var(--b-fg)_7%,transparent)] px-3 font-ui text-xs font-medium uppercase tracking-[0.1em] text-[var(--b-accent)] transition-colors hover:border-[var(--b-accent)] active:bg-[color-mix(in_srgb,var(--b-accent)_24%,transparent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-accent)]"
     >
-      {done ? "Copied" : "Copy snippet"}
+      <SwapLabel outcome={outcome} done="Copied">Copy snippet</SwapLabel>
     </button>
   );
 }
@@ -78,26 +63,24 @@ function FileLinks({ view }: { readonly view: FontView }) {
       <p className="gn-eyebrow">Download woff2 (latin subset)</p>
       <div className="flex flex-wrap gap-2">
         {entry.files.map((f) => (
-          <Button
+          <DownloadButton
             key={f.file}
             variant="secondary"
             href={f.file}
-            download
-            aria-label={`Download ${entry.family} ${f.weight} woff2, ${formatBytes(f.bytes)}`}
+            name={`${entry.family} ${f.weight} woff2, ${formatBytes(f.bytes)}`}
             className="min-h-11 px-4 text-xs"
           >
             {f.weight} · {formatBytes(f.bytes)}
-          </Button>
+          </DownloadButton>
         ))}
-        <Button
+        <DownloadButton
           variant="outline"
           href={entry.licenseFile}
-          download
-          aria-label={`Download ${entry.family} OFL license text`}
+          name={`${entry.family} OFL license text`}
           className="min-h-11 px-4 text-xs"
         >
           OFL.txt · {formatBytes(entry.licenseBytes)}
-        </Button>
+        </DownloadButton>
       </div>
     </div>
   );
@@ -180,9 +163,9 @@ function BulkNote() {
         </p>
       </div>
       {FONTS_ZIP ? (
-        <Button href={FONTS_ZIP.href} download aria-label={`Download all fonts, ${formatBytes(FONTS_ZIP.bytes)}`}>
+        <DownloadButton href={FONTS_ZIP.href} name={`all fonts, ${formatBytes(FONTS_ZIP.bytes)}`}>
           Download all fonts
-        </Button>
+        </DownloadButton>
       ) : (
         <Badge tone="amber">Zip pending</Badge>
       )}
@@ -194,7 +177,7 @@ export default function Fonts() {
   return (
     <SectionShell
       id="fonts"
-      num="29"
+      num={findSection("fonts")?.num}
       eyebrow="Part III"
       title="Fonts"
       lead="Every font family used across GN Ventures and its departments, rendered live from the shipped files. Each family lists its weights, role, who uses it, how to load it with next/font and where to download it."

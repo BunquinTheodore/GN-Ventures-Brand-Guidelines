@@ -2,7 +2,6 @@
 
 import { useId, useState } from "react";
 import { Button, CopyChip } from "@/components/ui";
-import { sfx } from "@/lib/sfx";
 
 /** The confirmed GN Media glass recipe. Sliders start here and can be reset to it. */
 const RECIPE = { mix: 58, blur: 22, saturate: 165, radius: 1 } as const;
@@ -50,11 +49,6 @@ export default function GlassRecipeLab() {
 
   function update(key: RecipeKey, next: number) {
     setValues((prev) => ({ ...prev, [key]: next }));
-  }
-
-  function reset() {
-    sfx.play("toggle");
-    setValues({ ...RECIPE });
   }
 
   return (
@@ -123,7 +117,7 @@ export default function GlassRecipeLab() {
           );
         })}
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="outline" onClick={reset} data-sfx="toggle">
+          <Button variant="outline" onClick={() => setValues({ ...RECIPE })} data-sfx="toggle">
             Reset to recipe
           </Button>
           <span className="font-ui text-xs uppercase tracking-[0.12em] text-[var(--b-muted)]" aria-live="polite">

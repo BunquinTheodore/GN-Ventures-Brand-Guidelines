@@ -36,7 +36,7 @@ const ACADEMY_SCALE: readonly (readonly [string, number])[] = [
 ];
 
 const EXCEPTIONS: readonly (readonly string[])[] = [
-  ["GN Labs", "h1 is Manrope semibold, tracking-tight, balanced. Not Josefin. Josefin is for the splash and labels only."],
+  ["GN Labs", "h1 is Manrope semibold, tracking-tight, balanced. Not Josefin. Josefin is for labels only."],
   ["GN Academy", "Josefin Light caps at 0.05em tracking. Raised scale below, 17px base."],
   ["Mazal social kit", "Archivo only: 900 headlines and stats, 800 pills and CTAs, 700 body. Flat, no glow."],
   ["GN Commune", "Manrope 300 large headings, Jost 300 wordmark, 10px caps tracked eyebrows in Jost, Inter body, Caveat accent, IBM Plex Mono labels."],

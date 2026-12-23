@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { GnLoader } from "@/components/gn/gn-loader";
 import { Badge, Button, GlowCard, SectionShell } from "@/components/ui";
 import { sfx, type SfxKind } from "@/lib/sfx";
 import { useSfxMuted } from "@/lib/useSfxMuted";
 import { cn } from "@/lib/utils";
+import LoadingStill from "../system/LoadingStill";
 import { SpecTable, SubHead } from "./Parts";
 
 const PERIODS = [
@@ -20,9 +22,12 @@ const VARIANTS = ["primary", "secondary", "outline"] as const;
 /** Scoped overrides so the toggles can preview the reduced fallbacks without changing the OS setting. */
 const STAGE_CSS = `
 .mo-stage[data-rm="reduce"] .gn-shine::after,
-.mo-stage[data-rm="reduce"] .gn-btn::after{animation:none!important;transform:translateX(-10%)!important}
+.mo-stage[data-rm="reduce"] .gn-btn::after{animation:none!important;transform:translateX(-10%) skewX(var(--shine-lean,0deg))!important}
 .mo-stage[data-rm="reduce"] .gn-zoom:hover{transform:none!important}
-.mo-stage[data-rm="reduce"] .mo-splash-word{animation:none!important;opacity:1!important}
+.mo-stage[data-rm="reduce"] .gn-loader{animation:gn-loader-fade .15s linear .6s both!important}
+.mo-stage[data-rm="reduce"] .gn-loader::after{display:none}
+.mo-stage[data-rm="reduce"] .gn-loader__logo :is(rect,.gn-loader__letters,.gn-loader__word){animation:none!important}
+.mo-stage[data-rm="reduce"] .gn-loader__glow{animation:none!important;opacity:var(--gn-glow)}
 @media (prefers-reduced-motion:no-preference){
 .mo-stage[data-rm="full"] .gn-shine::after{animation-duration:var(--mo-period,7s)!important}
 }
@@ -36,8 +41,7 @@ const STAGE_CSS = `
 .mo-stage .mo-hover.gn-btn-outline{background:color-mix(in srgb,var(--_a) 16%,transparent);border-color:var(--_a);color:var(--b-fg)}
 .mo-stage .mo-pressed{transform:translateY(1px) scale(.99)}
 .mo-stage .mo-focus{outline:2px solid var(--b-accent);outline-offset:3px}
-@keyframes mo-splash{0%{opacity:0;letter-spacing:.5em}100%{opacity:1;letter-spacing:.12em}}
-.mo-splash-word{animation:mo-splash .9s cubic-bezier(.2,.8,.2,1) both}
+.mo-screen{position:absolute;left:0;top:0;width:200%;height:200%;transform:scale(.5);transform-origin:0 0}
 `;
 
 function useSystemPrefs() {
@@ -159,16 +163,18 @@ function ButtonStates() {
   );
 }
 
-function SplashDemo() {
+/** The real loading screen at half size. The scaled box keeps its fixed curtain inside the frame. */
+function LoadingDemo() {
   const [run, setRun] = useState(0);
   return (
     <GlowCard className="flex flex-col gap-4">
-      <p className="font-ui text-xs uppercase tracking-[0.12em] text-[var(--b-accent)]">Splash</p>
-      <p className="text-[0.9375rem] leading-relaxed text-[var(--b-muted)]">The splash shows the site name, and the first click on load unlocks the sound. This is a preview of the behavior.</p>
-      <div className="flex h-28 items-center justify-center rounded-[var(--b-radius)] border border-[var(--b-border)] bg-[var(--deep)]">
-        <span key={run} className="mo-splash-word font-display text-2xl uppercase text-[var(--b-accent)]" style={{ fontFamily: "var(--b-font-display)", fontWeight: 300 }}>GN Ventures</span>
+      <p className="font-ui text-xs uppercase tracking-[0.12em] text-[var(--b-accent)]">Loading screen</p>
+      <p className="text-[0.9375rem] leading-relaxed text-[var(--b-muted)]">The logo draws itself: the frame, the gn, then the word. The screen lifts on its own after about a second and never waits for a click.</p>
+      <div aria-hidden="true" className="relative grid h-36 place-items-center overflow-hidden rounded-[var(--b-radius)] border border-[var(--b-border)] bg-[var(--b-bg)]">
+        <p className="font-display text-xl uppercase tracking-[0.04em] text-[var(--b-fg)]">Your page</p>
+        {run === 0 ? <LoadingStill className="absolute inset-0" /> : <div key={run} className="mo-screen"><GnLoader /></div>}
       </div>
-      <Button variant="secondary" onClick={() => setRun((n) => n + 1)} data-sfx="open">Replay splash</Button>
+      <Button variant="secondary" onClick={() => setRun((n) => n + 1)} data-sfx="open">Play loading screen</Button>
     </GlowCard>
   );
 }
@@ -208,7 +214,7 @@ function SoundDemo() {
 }
 
 const RULES: readonly (readonly string[])[] = [
-  ["prefers-reduced-motion: reduce", "The shine freezes to a static highlight. It is not removed. Hover zoom, smooth scroll and splash motion stop."],
+  ["prefers-reduced-motion: reduce", "The shine freezes to a static highlight. It is not removed. Hover zoom and smooth scroll stop. The loading screen shows the finished logo, then fades."],
   ["prefers-reduced-transparency: reduce", "Glass becomes a solid surface, blur and saturate drop, the shine pseudo-element is hidden."],
   ["Shine sweep", "Always paired with overflow-hidden, because the sweep element is oversized (inset -20%)."],
   ["Hover zoom", "Cards only, about scale 1.03."],
@@ -228,7 +234,7 @@ export default function Motion() {
       num="15"
       eyebrow="Foundations"
       title="Motion"
-      lead="Motion is part of the brand: a slow shine on glass, a small lift on cards, bright buttons, a splash, a custom cursor and a click sound. Everything below is live, with toggles that preview the reduced fallbacks."
+      lead="Motion is part of the brand: a slow shine on glass, a small lift on cards, bright buttons, a loading screen, a custom cursor and a click sound. Everything below is live, with toggles that preview the reduced fallbacks."
     >
       <style>{STAGE_CSS}</style>
       <div className="flex flex-wrap items-center gap-4">
@@ -254,7 +260,7 @@ export default function Motion() {
           <ButtonStates />
         </div>
         <div className="grid gap-5 lg:grid-cols-3">
-          <SplashDemo />
+          <LoadingDemo />
           <CursorDemo reduced={effectiveReduce} />
           <SoundDemo />
         </div>

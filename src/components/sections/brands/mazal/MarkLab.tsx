@@ -93,7 +93,7 @@ function Vectors() {
   const vectors = assetsFor("mazal").filter((a) => a.format === "svg" && a.source === "original" && a.kind !== "cursor");
   return (
     <Card brand="mazal" glass className="flex flex-col gap-4">
-      <SubHeading>The one original vector: lime and white</SubHeading>
+      <SubHeading>The original vector: lime and white</SubHeading>
       <div className="grid grid-cols-2 gap-4">
         <div className="flex h-32 items-center justify-center rounded-[var(--b-radius)]" style={{ background: NAVY }}>
           <MazalMark width={72} label="Mazal M mark, lime" />
@@ -111,8 +111,7 @@ function Vectors() {
         ))}
       </ul>
       <p className="text-base leading-relaxed text-[var(--b-muted)]">
-        One mark, one color. Cyber Lime on the midnight plate, or white. These two SVGs are the only original vector
-        files in the whole company.
+        One mark, one color. Cyber Lime on the midnight plate, or white. These two SVGs are the original vector files.
       </p>
     </Card>
   );

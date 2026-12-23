@@ -82,8 +82,8 @@ function MazalCommune() {
           </div>
         </div>
         <p className="text-base text-[var(--b-muted)]">
-          The M is the only original vector in the company. One mark, one colour: lime, white or ink. Never outline, glow or redraw it. The ink
-          version is a derived trace.
+          The M is an original vector. One mark, one colour: lime, white or ink. Never outline, glow or redraw it. The ink version is the same
+          vector with a dark fill.
         </p>
       </GlowCard>
       <GlowCard className="grid gap-4">
@@ -127,8 +127,8 @@ export default function Mark() {
         <SubHead aside={<Badge tone="amber">Proposed</Badge>}>Files and sizes</SubHead>
         <SpecTable caption="GN Ventures icon files and sizes" head={["File", "Name", "Pixels", "Source"]} rows={tableRows()} />
         <p className="mt-4 max-w-prose text-base text-[var(--b-muted)]">
-          The avatar keeps the logo at half the canvas width so a circular crop never cuts it. All icon files are derived from the raster logo
-          until original vectors arrive, and the sizes are a proposed set for the owner to confirm.
+          The avatar keeps the logo at half the canvas width so a circular crop never cuts it. All icon files are drawn from the shared GN
+          master, and the sizes are a proposed set for the owner to confirm.
         </p>
       </div>
       <MazalCommune />

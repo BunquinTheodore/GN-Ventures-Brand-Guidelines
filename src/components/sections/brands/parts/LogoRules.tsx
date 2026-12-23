@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Badge, type BadgeTone } from "@/components/ui";
+import { VECTOR_STATUS } from "@/content/assets";
 import { BRANDS } from "@/content/brands";
 import type { BrandId } from "@/content/types";
 import { PreviewTile, SubHeading, ThemedLogo, brandOf, type LogoMode } from "./shared";
@@ -137,7 +138,9 @@ export function LogoMisuse({ brand }: { readonly brand: BrandId }) {
     <div>
       <SubHeading>Misuse</SubHeading>
       <p className="mb-4 max-w-3xl text-base leading-relaxed text-[var(--b-muted)]">
-        Never recolor, outline, glow, stretch or redraw the {name} logo. These are the six most common mistakes.
+        Never recolor, outline, glow, stretch or redraw the {name} logo.{" "}
+        {VECTOR_STATUS[brand].status === "master" ? "The only glow is the soft one of the frame on dark backgrounds. " : null}
+        These are the six most common mistakes.
       </p>
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {misuseList(brand).map((m) => (

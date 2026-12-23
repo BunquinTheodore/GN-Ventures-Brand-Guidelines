@@ -38,7 +38,7 @@ function PhotoTile({ good }: { readonly good: boolean }) {
   return (
     <figure className="m-0">
       <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--b-radius)] border border-[var(--b-border)]" style={{ background: bg }} role="img" aria-label={good ? "Placeholder showing a full-color treatment" : "Placeholder showing a duotone treatment that is not allowed"}>
-        <span className="absolute left-3 top-3"><Badge tone="neutral">Placeholder, not a photo</Badge></span>
+        <span className="absolute left-3 top-3 flex rounded-full bg-[color-mix(in_srgb,var(--b-bg)_88%,transparent)]"><Badge tone="neutral">Placeholder, not a photo</Badge></span>
       </div>
       <figcaption className="mt-2 flex items-center gap-2 text-sm text-[var(--b-muted)]">
         <Badge tone={good ? "accent" : "danger"}>{good ? "Do" : "Do not"}</Badge>

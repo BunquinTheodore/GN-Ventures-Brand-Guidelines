@@ -43,7 +43,7 @@ const CONTRAST: Readonly<Record<BrandId, readonly ContrastSpec[]>> = {
 
 const NOTES: Readonly<Partial<Record<BrandId, readonly string[]>>> = {
   academy: [
-    "Verified gold marks a verified credential and nothing else. The logo amber #F8D028 is deliberately not a token.",
+    "Verified gold marks a verified credential and nothing else. The logo amber #FCD323 is deliberately not a token.",
     "Neon lime is always paired with the brand foreground. Hex values for oklch tokens are approximate.",
   ],
   labs: ["The brand gradient runs cyan to amber only, at 90 degrees."],

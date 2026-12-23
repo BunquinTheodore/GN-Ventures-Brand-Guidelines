@@ -17,8 +17,8 @@ const DNA: readonly { readonly label: string; readonly value: string; readonly s
   { label: "Neon lime", value: "#C6F24E, the proposed canonical lime", swatch: "#C6F24E" },
   {
     label: "Cyan to amber frame",
-    value: "#33C7E0 through lime to #F2B84E, on the logo frame stroke",
-    swatch: "linear-gradient(90deg,#33C7E0,#C6F24E,#F2B84E)",
+    value: "#05BEE6 through lime to #FCD323, on the logo frame stroke",
+    swatch: "linear-gradient(90deg, var(--logo-edge))",
   },
   { label: "Glass", value: "6% white over ink, blur, soft top highlight, a slow shine", swatch: "rgba(255,255,255,0.14)" },
 ];

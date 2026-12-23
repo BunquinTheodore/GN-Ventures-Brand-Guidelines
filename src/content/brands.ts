@@ -42,9 +42,13 @@ const VENTURES: Brand = {
   status: "live",
   swatches: [
     { name: "Lime", hex: "#C6F24E", role: "Primary accent. Proposed canonical lime (GN Club's), needs owner sign-off", group: "Brand" },
-    { name: "Cyan", hex: "#33C7E0", role: "Gradient start, logo frame left", group: "Brand" },
-    { name: "Amber", hex: "#F2B84E", role: "Gradient end, logo frame right", group: "Brand" },
-    { name: "Brand gradient", css: "linear-gradient(90deg, #33C7E0, #C6F24E, #F2B84E)", role: "Logo frame stroke, left to right: cyan, lime, amber", group: "Brand" },
+    { name: "Cyan", hex: "#33C7E0", role: "Gradient start", group: "Brand" },
+    { name: "Amber", hex: "#F2B84E", role: "Gradient end", group: "Brand" },
+    { name: "Brand gradient", css: "linear-gradient(90deg, #33C7E0, #C6F24E, #F2B84E)", role: "Interface gradient, left to right: cyan, lime, amber", group: "Brand" },
+    { name: "Logo lime", hex: "#CAF14A", role: "The gn and the word in all five GN logos", group: "Logo" },
+    { name: "Logo cyan", hex: "#05BEE6", role: "Logo frame, left", group: "Logo" },
+    { name: "Logo amber", hex: "#FCD323", role: "Logo frame, right", group: "Logo" },
+    { name: "Logo edge", css: "linear-gradient(90deg, #05BEE6, #39E4E5 18%, #64E8BE 32%, #8BEA9A 44%, #AEEA79 56%, #CCEA5B 68%, #E6DC3E 82%, #FCD323)", role: "Logo frame stroke, left to right: cyan, lime, amber", group: "Logo" },
     { name: "Ink", hex: "#08090A", role: "Page base", group: "Neutrals" },
     { name: "Raised", hex: "#111316", role: "Raised surfaces", group: "Neutrals" },
     { name: "Deep", hex: "#030404", role: "Deepest background, logo plate", group: "Neutrals" },
@@ -83,7 +87,7 @@ const VENTURES: Brand = {
   flags: [
     "No official umbrella palette, tagline or description exists. Values are derived from the sites.",
     "Canonical GN lime #C6F24E is a proposal and needs owner sign-off.",
-    "Original vector logo files do not exist. Logos on this site are traced and labeled derived.",
+    "The five GN logos come from one shared vector master, redrawn from the original rasters. Owner to confirm it as the official artwork.",
   ],
 };
 
@@ -176,7 +180,7 @@ const ACADEMY: Brand = {
   ],
   donts: [
     "Do not use gold for anything except a verified credential.",
-    "Do not promote the logo amber (#F8D028) to a UI token.",
+    "Do not promote the logo amber (#FCD323) to a UI token.",
     "Do not set neon lime text on white.",
   ],
   ui: [
@@ -223,7 +227,7 @@ const CLUB: Brand = {
   donts: [
     "Do not quote the hero stats. They are unverified placeholders.",
     "Do not adopt the rejected mint, indigo and Instrument Sans redesign.",
-    "Do not mix the two logo styles on one surface.",
+    "Do not use the older gnclub_logo files. The shared GN logo replaces them.",
   ],
   ui: [
     { label: "Radius", value: "0.75rem" },
@@ -233,7 +237,6 @@ const CLUB: Brand = {
   accent: "#C6F24E",
   accentRgb: [198, 242, 78],
   flags: [
-    "Two logo styles exist. Which one is current needs owner confirmation.",
     "Hero stats on the live site are unverified placeholders and are ignored here.",
     "A GN Ventures Service Catalog PDF is referenced in GN Club notes but was not found.",
   ],
@@ -262,7 +265,7 @@ const LABS: Brand = {
   ],
   fonts: [
     { family: "Manrope", weights: "600", role: "h1 semibold, tracking-tight, balanced (not Josefin)", googleName: "Manrope", cssVar: "--font-manrope" },
-    { family: "Josefin Sans", weights: "300", role: "Splash and labels only", googleName: "Josefin+Sans:wght@300", cssVar: "--font-josefin" },
+    { family: "Josefin Sans", weights: "300", role: "Labels only", googleName: "Josefin+Sans:wght@300", cssVar: "--font-josefin" },
     POPPINS,
   ],
   voice: ["Practical, grounded, consultative.", "No hype."],
@@ -272,7 +275,7 @@ const LABS: Brand = {
     "Stay dark only.",
   ],
   donts: [
-    "Do not set h1 in Josefin Sans. It is for the splash and labels.",
+    "Do not set h1 in Josefin Sans. It is for labels.",
     "Do not use hype language.",
     "Do not add a light theme.",
   ],
@@ -349,7 +352,7 @@ const MAZAL: Brand = {
   flags: [
     "Two styling worlds conflict: web (glass, Josefin) versus the social kit (flat, Archivo). Both are documented as channels.",
     "Powered by GN Club: Mazal was incubated by GN Club. It is a department of GN Ventures.",
-    "The M SVGs are the only original vector files in the whole company.",
+    "The M SVGs are original vector files. The Mazal wordmark and Mazi mascot vectors are pending.",
   ],
 };
 

@@ -7,10 +7,10 @@ import type { AssetBg, AssetKind, BrandAsset } from "@/content/asset-types";
 import { BRANDS, BRAND_ORDER } from "@/content/brands";
 import { formatBytes } from "@/content/fonts";
 import { FONTS_TOTAL_BYTES } from "@/content/fonts-manifest";
+import { findSection } from "@/content/nav";
 import { previewFor } from "@/content/previews";
 import type { BrandId } from "@/content/types";
-import { Badge, Button, DerivedTag, GlowCard, SectionShell } from "@/components/ui";
-import { sfx } from "@/lib/sfx";
+import { Badge, Button, DerivedTag, DownloadButton, GlowCard, SectionShell } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 const KIND_LABEL: Readonly<Record<AssetKind, string>> = {
@@ -19,6 +19,7 @@ const KIND_LABEL: Readonly<Record<AssetKind, string>> = {
   "mono-white": "Mono white",
   "mono-ink": "Mono ink",
   horizontal: "Horizontal",
+  badge: "Badge",
   square: "Square",
   mark: "Mark",
   "app-icon": "App icon",
@@ -31,9 +32,9 @@ const KIND_LABEL: Readonly<Record<AssetKind, string>> = {
   avatar: "Avatar",
   manifest: "Manifest icon",
   watermark: "Watermark",
-} as Record<AssetKind, string>;
+};
 
-/** Kinds where a vector version is expected, so a missing SVG gets the placeholder state. */
+/** Kinds where a vector version is expected, so a missing SVG gets the placeholder state (GN logos have the master). */
 const VECTOR_KINDS: ReadonlySet<AssetKind> = new Set<AssetKind>([
   "primary", "on-light", "mono-white", "mono-ink", "horizontal", "square", "mark",
 ]);
@@ -98,6 +99,7 @@ function buildGroups(assets: readonly BrandAsset[]): readonly AssetGroup[] {
       preview,
       title: hasDuplicateFormat ? `${BRANDS[first.brand].name} ${KIND_LABEL[first.kind].toLowerCase()}` : preview.label,
       needsVectorPlaceholder:
+        VECTOR_STATUS[first.brand].status !== "master" &&
         VECTOR_KINDS.has(first.kind) && !svgBrandKinds.has(`${first.brand}|${first.kind}`) && first.format !== "svg",
     };
   });
@@ -107,6 +109,13 @@ function fileButtonLabel(file: BrandAsset, group: AssetGroup): string {
   const dup = group.files.filter((f) => f.format === file.format).length > 1;
   const base = file.format.toUpperCase();
   return dup && file.width ? `${base} ${file.width}` : base;
+}
+
+/** The file as a screen reader hears it. Some labels already name their format. */
+function spokenName(file: BrandAsset): string {
+  const format = file.format.toUpperCase();
+  const named = new RegExp(`\\b${format}\\b`, "i").test(file.label);
+  return `${file.label}${named ? "" : `, ${format}`}, ${formatBytes(file.bytes)}`;
 }
 
 function inkOnTransparent(a: { readonly kind: string; readonly brand: string }): boolean {
@@ -168,16 +177,15 @@ function AssetCard({ group, index, headingId }: { readonly group: AssetGroup; re
 
       <div className="flex flex-wrap gap-2">
         {group.files.map((f) => (
-          <Button
+          <DownloadButton
             key={f.id}
             variant={f.format === "svg" ? "primary" : "secondary"}
             href={f.file}
-            download
-            aria-label={`Download ${f.label}, ${f.format.toUpperCase()}, ${formatBytes(f.bytes)}`}
+            name={spokenName(f)}
             className="min-h-11 px-4 text-xs"
           >
             {fileButtonLabel(f, group)} · {formatBytes(f.bytes)}
-          </Button>
+          </DownloadButton>
         ))}
         {group.needsVectorPlaceholder ? (
           <span
@@ -196,10 +204,7 @@ function AssetCard({ group, index, headingId }: { readonly group: AssetGroup; re
           data-sfx="toggle"
           aria-expanded={open}
           aria-controls={panelId}
-          onClick={() => {
-            sfx.play("toggle");
-            setOpen((v) => !v);
-          }}
+          onClick={() => setOpen((v) => !v)}
           className="min-h-11 font-ui text-xs font-medium uppercase tracking-[0.1em] text-[var(--b-accent)] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-accent)]"
         >
           {open ? "Hide provenance" : "Show provenance"}
@@ -232,20 +237,17 @@ function Stat({ label, value, tone }: { readonly label: string; readonly value: 
 }
 
 function SummaryStrip({ assets }: { readonly assets: readonly BrandAsset[] }) {
-  const original = assets.filter((a) => a.source === "original").length;
-  const derived = assets.length - original;
-  const svgs = assets.filter((a) => a.format === "svg");
-  const originalSvgs = svgs.filter((a) => a.source === "original").length;
+  const from = (source: BrandAsset["source"]) => assets.filter((a) => a.source === source).length;
   return (
     <GlowCard className="grid grid-cols-2 gap-6 md:grid-cols-5">
       <Stat label="Files in pack" value={assets.length} />
-      <Stat label="Original" value={original} tone="accent" />
-      <Stat label="Derived" value={derived} tone="amber" />
-      <Stat label="SVG files" value={svgs.length} />
-      <Stat label="Original SVG" value={originalSvgs} tone="accent" />
+      <Stat label="GN master" value={from("master")} tone="accent" />
+      <Stat label="Original" value={from("original")} tone="accent" />
+      <Stat label="Derived" value={from("derived")} tone="amber" />
+      <Stat label="SVG files" value={assets.filter((a) => a.format === "svg").length} />
       <p className="col-span-2 text-sm text-[var(--b-muted)] md:col-span-5">
-        Derived files were generated or traced from the original rasters and are not official artwork. Original vectors
-        exist only for the Mazal M mark; every other SVG is a trace.
+        GN master files are drawn from the one logo the five GN brands share. Original files came from the owner or a live
+        site. Derived files were generated or traced from an original and are not official artwork.
       </p>
     </GlowCard>
   );
@@ -265,7 +267,7 @@ function FilterChip({ active, onClick, children, count }: { readonly active: boo
           : "border-[var(--b-border)] text-[var(--b-muted)] hover:border-[var(--b-accent)] hover:text-[var(--b-fg)]",
       )}
     >
-      {children} <span className="font-mono opacity-70">{count}</span>
+      {children} <span className="font-mono opacity-85">{count}</span>
     </button>
   );
 }
@@ -343,10 +345,10 @@ export default function Downloads() {
   return (
     <SectionShell
       id="downloads"
-      num="30"
+      num={findSection("downloads")?.num}
       eyebrow="Part III"
       title="Downloads"
-      lead="The asset pack for GN Ventures and its six departments. Filter by department and file kind. Every file is tagged original or derived, and the provenance of each is one click away."
+      lead="The asset pack for GN Ventures and its six departments. Filter by department and file kind. Every file is tagged GN master, original or derived, and the provenance of each is one click away."
     >
       <SummaryStrip assets={ASSETS} />
 
