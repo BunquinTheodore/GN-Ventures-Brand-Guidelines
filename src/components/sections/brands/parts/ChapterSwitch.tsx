@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { wipeTheme } from "./wipeTheme";
 
 export interface SwitchOption {
   readonly value: string;
@@ -25,6 +26,14 @@ export default function ChapterSwitch({ attr, legend, options, initial }: Chapte
   const [value, setValue] = useState(initial);
   const anchor = useRef<HTMLDivElement>(null);
 
+  function choose(next: string) {
+    if (next === value) return;
+    const chapter = anchor.current?.closest<HTMLElement>("[data-brand]");
+    const at = (v: string) => options.findIndex((o) => o.value === v);
+    if (chapter) wipeTheme(chapter, at(next) > at(value) ? "forward" : "back");
+    setValue(next);
+  }
+
   useEffect(() => {
     const target = anchor.current?.closest<HTMLElement>("[data-brand]");
     if (!target) return;
@@ -46,9 +55,7 @@ export default function ChapterSwitch({ attr, legend, options, initial }: Chapte
               type="button"
               aria-pressed={on}
               data-sfx="toggle"
-              onClick={() => {
-                setValue(o.value);
-              }}
+              onClick={() => choose(o.value)}
               className={cn(
                 "min-h-11 min-w-11 rounded-full px-4 font-ui text-xs font-medium uppercase tracking-[0.1em] transition-colors",
                 on

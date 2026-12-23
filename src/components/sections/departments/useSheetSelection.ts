@@ -1,52 +1,36 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { cellHash, DEFAULT_CELL, parseHash } from "./selection";
 import type { CellRef } from "./selection";
 
 export interface SheetSelection {
   readonly cell: CellRef;
+  /** The cell came from a link or the address, so the page scrolls to the detail pane (see SmoothScroll). */
+  readonly linked: boolean;
   /** Select a cell from user input: updates the URL fragment without a scroll jump. */
   readonly select: (next: CellRef) => void;
-  /** Detail pane element, scrolled into view after a deep link. */
-  readonly detailRef: React.RefObject<HTMLDivElement | null>;
-}
-
-export function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
- * Selected cell state. The server render uses media/essence. On mount and on hashchange a fragment
- * of the form "#brand" or "#brand-part" selects that cell and scrolls the detail pane into view.
+ * Selected cell state. The first render uses media/essence. On mount and on hashchange a fragment
+ * of the form "#brand" or "#brand-part" selects that cell.
  */
 export function useSheetSelection(): SheetSelection {
-  const [cell, setCell] = useState<CellRef>(DEFAULT_CELL);
-  const [scrollNonce, setScrollNonce] = useState(0);
-  const detailRef = useRef<HTMLDivElement>(null);
+  const [selection, setSelection] = useState({ cell: DEFAULT_CELL, linked: false });
 
   useEffect(() => {
     const apply = () => {
       const target = parseHash(window.location.hash);
-      if (!target) return;
-      setCell(target);
-      setScrollNonce((n) => n + 1);
+      if (target) setSelection({ cell: target, linked: true });
     };
     apply();
     window.addEventListener("hashchange", apply);
     return () => window.removeEventListener("hashchange", apply);
   }, []);
 
-  useEffect(() => {
-    if (scrollNonce === 0) return;
-    const id = window.requestAnimationFrame(() => {
-      detailRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, [scrollNonce]);
-
   const select = useCallback((next: CellRef) => {
-    setCell(next);
+    setSelection({ cell: next, linked: false });
     try {
       window.history.replaceState(null, "", cellHash(next));
     } catch {
@@ -54,5 +38,5 @@ export function useSheetSelection(): SheetSelection {
     }
   }, []);
 
-  return { cell, select, detailRef };
+  return { ...selection, select };
 }

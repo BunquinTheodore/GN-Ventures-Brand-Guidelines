@@ -3,11 +3,10 @@
 import { useRef } from "react";
 import { BRANDS } from "@/content/brands";
 import { cn } from "@/lib/utils";
-import { columnLetter, DEPARTMENTS } from "./selection";
+import { columnLetter, DEPARTMENTS, DETAIL_ID } from "./selection";
 import type { CellRef, DepartmentId } from "./selection";
 
 export const tabId = (brand: DepartmentId) => `dept-tab-${brand}`;
-export const DETAIL_ID = "departments-detail";
 
 interface SheetTabsProps {
   readonly cell: CellRef;
