@@ -254,7 +254,6 @@
    Base
    -------------------------------------------------------------------------- */
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: calc(var(--topbar-h) + 1rem);
   background: var(--ink);
 }
@@ -791,7 +790,6 @@ h4 {
 
 /* Reduced motion: nothing animates, smooth scroll off. The loading screen brings its own short fade. */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *:not(.gn-loader),
   *::before,
   *::after {
