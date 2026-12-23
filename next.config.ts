@@ -56,6 +56,11 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: THIRTY_DAYS_S,
+    /* Only the brand folders are resized, and only to widths the page asks for. The copies in _previews and _thumbs are
+       already small, and 1920 is wider than every source picture. */
+    localPatterns: [{ pathname: "/brand/[^_]*/**", search: "" }],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [64, 96, 128, 256, 384],
   },
   async headers() {
     return [
