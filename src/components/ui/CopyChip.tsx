@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { sfx } from "@/lib/sfx";
-import { cn, copyText } from "@/lib/utils";
-import { toast } from "./Toast";
+import { useCopy } from "@/lib/useConfirm";
+import { cn } from "@/lib/utils";
+import SwapLabel from "./SwapLabel";
 
 interface CopyChipProps {
   /** Text shown and copied. */
@@ -15,45 +14,23 @@ interface CopyChipProps {
   readonly className?: string;
 }
 
-const RESET_MS = 1400;
-
-/** Small mono chip that copies its value on click or Enter/Space. */
+/** Small mono chip that copies its value on click or Enter/Space. The value lights up like selected text. */
 export default function CopyChip({ value, label, copyValue, className }: CopyChipProps) {
-  const [done, setDone] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  async function onCopy() {
-    const text = copyValue ?? value;
-    const ok = await copyText(text);
-    if (!ok) {
-      sfx.play("error");
-      toast.show("Copy failed. Select the text and copy manually.", "error");
-      return;
-    }
-    sfx.play("copy");
-    toast.show(`Copied ${text}`);
-    setDone(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setDone(false), RESET_MS);
-  }
-
+  const { outcome, copy } = useCopy();
   return (
     <button
       type="button"
-      data-sfx="copy"
+      data-sfx="none"
       aria-label={label ?? `Copy ${value}`}
-      onClick={onCopy}
+      onClick={() => copy(copyValue ?? value)}
       className={cn(
-        "inline-flex min-h-8 items-center gap-2 rounded-md border border-[var(--b-border)] bg-[color-mix(in_srgb,var(--b-fg)_7%,transparent)] px-2.5 py-1 font-mono text-xs text-[var(--b-fg)] transition-colors hover:border-[var(--b-accent)] hover:bg-[color-mix(in_srgb,var(--b-accent)_14%,transparent)]",
+        // The chip stays 32px tall; the area that takes a finger is 44px.
+        "relative inline-flex min-h-8 items-center gap-2 rounded-md border border-[var(--b-border)] bg-[color-mix(in_srgb,var(--b-fg)_7%,transparent)] px-2.5 py-1 font-mono text-xs text-[var(--b-fg)] transition-colors after:absolute after:inset-x-0 after:-inset-y-1.5 hover:border-[var(--b-accent)] hover:bg-[color-mix(in_srgb,var(--b-accent)_14%,transparent)] active:bg-[color-mix(in_srgb,var(--b-accent)_24%,transparent)]",
         className,
       )}
     >
-      <span>{value}</span>
-      <span aria-hidden="true" className="text-[var(--b-accent)]">
-        {done ? "Copied" : "Copy"}
-      </span>
+      <span className="gn-picked" data-on={outcome === "done"}>{value}</span>
+      <SwapLabel outcome={outcome} done="Copied" className="text-[var(--b-tone-1,var(--b-accent))]">Copy</SwapLabel>
     </button>
   );
 }

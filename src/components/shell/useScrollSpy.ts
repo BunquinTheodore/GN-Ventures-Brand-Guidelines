@@ -2,13 +2,11 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { SECTION_IDS } from "@/content/nav";
-import { activeSection } from "@/lib/active-section";
+import { activeSection, SPY_MARGIN } from "@/lib/active-section";
 
 const DEPARTMENT_IDS = ["media", "academy", "club", "labs", "mazal", "commune"] as const;
 const BOTTOM_SLACK_PX = 6;
 const TOP_RESET_PX = 8;
-/** A thin band near the top of the viewport decides which section is "current". */
-const SPY_MARGIN = "-14% 0px -72% 0px";
 
 const spyId = (el: Element): string => (el as HTMLElement).dataset.spy ?? el.id;
 
@@ -24,8 +22,8 @@ export function useActiveSection(): string {
 /** Observe every section and publish the current one through activeSection. Mount once. */
 export function useScrollSpy(ids: readonly string[] = SECTION_IDS): void {
   useEffect(() => {
-    // Department chapter ids are lazy and only exist for the selected department, so they are
-    // never observed; the stable #departments section stands in for all of them.
+    // Department chapter ids are lazy and only exist for the selected department, so they are never
+    // observed here: the sheet reports the chapter being read itself (activeSection.setChapter).
     // Deferred sections swap a placeholder for the real section, so they expose a stable wrapper
     // (data-spy) that outlives the swap; the first sections are plain elements with an id.
     const elements = ids

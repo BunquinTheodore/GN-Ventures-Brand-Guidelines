@@ -17,6 +17,8 @@
   --cyan: #33c7e0;
   --amber: #f2b84e;
   --brand-gradient: linear-gradient(90deg, var(--cyan), var(--lime), var(--amber));
+  /* The logo's frame stroke. Where the logo's edge moves something on this site, it wears these. */
+  --logo-edge: #05bee6, #39e4e5 18%, #64e8be 32%, #8bea9a 44%, #aeea79 56%, #ccea5b 68%, #e6dc3e 82%, #fcd323;
   --fog: #f3f4f0;
   --fog-dim: #9a9da3;
   --glass: rgba(255, 255, 255, 0.06);
@@ -121,6 +123,8 @@
   /* Generic status badges stay neutral: accent-2/-3 carry restricted meaning here. */
   --b-tone-2: var(--b-fg);
   --b-tone-3: var(--b-fg);
+  /* Small lime labels on their own lime tint need a little more ink to stay readable. */
+  --b-tone-1: color-mix(in oklch, var(--b-accent) 82%, var(--b-fg));
   --b-radius: 0.5rem;
   --b-title-tracking: 0.05em;
   color-scheme: light;
@@ -388,15 +392,18 @@ h4 {
   overflow: hidden;
 }
 .gn-shine::after {
+  /* The whole layer leans, not a band drawn inside it: in a tall card on a phone that band ran past the side
+     of its layer and ended in a hard line. */
+  --shine-lean: -25deg;
   content: "";
   position: absolute;
   inset: -20%;
   pointer-events: none;
   z-index: 1;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.55) 50%, transparent 62%);
+  background: linear-gradient(90deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
   mix-blend-mode: soft-light;
   opacity: 0.55;
-  transform: translateX(-10%);
+  transform: translateX(-10%) skewX(var(--shine-lean));
 }
 /* PERF: the sweep only animates transform, and only runs while the element is on screen
    (data-visible set by the shared observer in useShineVisibility) or hovered/focused.
@@ -404,7 +411,7 @@ h4 {
    pre-hydration it rests on the static highlight. will-change only while running. */
 @media (prefers-reduced-motion: no-preference) {
   .gn-shine::after {
-    transform: translateX(-60%);
+    transform: translateX(-60%) skewX(var(--shine-lean));
     animation: gn-shine-sweep 7s ease-in-out infinite paused;
     animation-delay: var(--gn-shine-delay, 0s);
   }
@@ -421,8 +428,8 @@ h4 {
   }
 }
 @keyframes gn-shine-sweep {
-  0% { transform: translateX(-60%); }
-  55%, 100% { transform: translateX(60%); }
+  0% { transform: translateX(-60%) skewX(var(--shine-lean, 0deg)); }
+  55%, 100% { transform: translateX(60%) skewX(var(--shine-lean, 0deg)); }
 }
 
 .gn-zoom {
@@ -490,6 +497,7 @@ h4 {
 .gn-btn:active { transform: translateY(1px) scale(0.99); }
 .gn-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
 .gn-btn::after {
+  --shine-lean: 0deg;
   content: "";
   position: absolute;
   inset: -20%;
@@ -563,6 +571,54 @@ h4 {
   .gn-btn::after { display: none; }
 }
 
+/* --------------------------------------------------------------------------
+   Copying and downloading confirm where they were pressed.
+   -------------------------------------------------------------------------- */
+
+/* The copied value lights up like selected text, drawn left to right. */
+.gn-picked { position: relative; isolation: isolate; display: inline-block; }
+.gn-picked::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.1em -0.25em;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--b-accent, var(--lime)) 32%, transparent);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: opacity 0.3s linear, transform 0s linear 0.3s;
+}
+.gn-picked[data-on="true"]::before {
+  opacity: 1;
+  transform: none;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Every wording of the label sits in one spot, as wide as the longest. */
+.gn-swap { display: inline-grid; align-items: center; justify-items: end; white-space: nowrap; }
+.gn-btn .gn-swap { justify-items: center; }
+.gn-swap > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s linear, visibility 0s linear 0.12s;
+}
+.gn-swap[data-outcome="idle"] > [data-for="idle"],
+.gn-swap[data-outcome="done"] > [data-for="done"],
+.gn-swap[data-outcome="failed"] > [data-for="failed"] {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+.gn-swap > [data-for="failed"] { color: var(--b-danger, #f87171); }
+.gn-swap svg { width: 1em; height: 1em; flex: none; }
+.gn-swap path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.gn-swap[data-outcome="done"] path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.2s ease-out 0.06s; }
+
 /* Uppercase tracked nav (0.1em to 0.12em). */
 .gn-nav-link {
   font-family: var(--font-ui);
@@ -570,6 +626,76 @@ h4 {
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.1em;
+}
+
+/* "You are here" in the page navigation: one marker that travels to the current section. */
+.gn-here {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2.75rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--lime) 10%, transparent);
+}
+.gn-here[data-slide="true"] { transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.gn-here::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem auto 0.5rem 0;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--here, var(--lime));
+}
+
+/* The soft glow of the logo's edge, on black only: cyan from the left, amber from the right (as in gn-mark.css). */
+.gn-lit { filter: drop-shadow(-4px 0 10px rgb(5 190 230 / 0.5)) drop-shadow(4px 0 10px rgb(252 211 35 / 0.42)); }
+
+/* The five GN logos are one drawing. Each word lies over the same spot, cut to the strip it sits in, and is
+   wiped in from the left with the loading screen's own timing. Black runs just ahead of it, so the letters of
+   two words never touch. */
+.gn-word {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  clip-path: inset(74.6% 4.4% 10.5% 47.9%);
+}
+.gn-word[data-at] { visibility: visible; }
+.gn-word[data-at="gap"] { z-index: 1; background: #000; }
+.gn-word[data-at="top"] { z-index: 2; }
+.gn-word[data-wipe] { animation: gn-word 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: no-preference) {
+  .gn-word[data-at="top"][data-wipe] { animation-delay: 0.1s; }
+}
+@keyframes gn-word { from { clip-path: inset(74.6% 52.1% 10.5% 47.9%); } }
+.gn-word-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--logo-edge));
+  transform-origin: left;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Anything that scrolls sideways (tables on a phone, the sheet on a small laptop) fades at the side where there
+   is more to see. The fade follows the scroll, and a box whose content fits has no scroll to follow, so no fade. */
+@property --more-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --more-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  .overflow-x-auto {
+    animation: gn-more-l linear both, gn-more-r linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 2.5rem, calc(100% - 2.5rem) 100%;
+  }
+  /* The sheet keeps its first column in view, so only its right side can hide something. */
+  .dsheet-scroll { animation-name: none, gn-more-r; }
+  /* The fade would cut off the focus ring, which sits just outside the box. */
+  .overflow-x-auto:focus-visible { animation-name: none; }
+}
+@keyframes gn-more-l { to { --more-l: 2.5rem; } }
+@keyframes gn-more-r {
+  from { --more-r: 2.5rem; }
+  from, to { mask-image: linear-gradient(90deg, transparent, #000 var(--more-l), #000 calc(100% - var(--more-r)), transparent); }
 }
 
 /* --------------------------------------------------------------------------
@@ -643,10 +769,30 @@ h4 {
     linear-gradient(135deg, #04070c, #05090f);
 }
 
-/* Reduced motion: nothing animates, smooth scroll off. */
+/* --------------------------------------------------------------------------
+   The first screen picks up where the loading screen leaves. The curtain pulls the page up behind it,
+   and its colored edge lands on the reading line at the top, then draws back to the reader's place.
+   Position only: the text is there, at full strength, from the first frame.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .gn-follow { animation: gn-follow 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--gn-loader-exit) + 0.12s) backwards; }
+  .gn-progress::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--logo-edge));
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: gn-progress-land 0.7s cubic-bezier(0.76, 0, 0.24, 1) calc(var(--gn-loader-exit) + 0.44s) backwards;
+  }
+}
+@keyframes gn-follow { from { transform: translateY(var(--follow, 2rem)); } }
+@keyframes gn-progress-land { from { transform: none; } }
+
+/* Reduced motion: nothing animates, smooth scroll off. The loading screen brings its own short fade. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *,
+  *:not(.gn-loader),
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
@@ -655,12 +801,6 @@ h4 {
   }
 }
 
-/* Toast */
-@keyframes gn-toast-in {
-  from { opacity: 0; transform: translate(-50%, 12px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
-}
-.gn-toast { animation: gn-toast-in 0.22s ease-out both; }
 }
 
 /* ==========================================================================
@@ -668,12 +808,13 @@ h4 {
    departments sheet component; safe to delete with it.
    ========================================================================== */
 .dsheet-scroll {
-  scroll-padding-left: 8.5rem;
+  scroll-padding-left: 9.25rem;
   scroll-padding-top: 2.75rem;
 }
 .dsheet-grid {
-  --dsheet-first: 8.5rem;
-  --dsheet-col: 10rem;
+  /* Wide enough for "Applications" and "GN Commune" in full, narrow enough for a 1440 screen without scrolling. */
+  --dsheet-first: 9.25rem;
+  --dsheet-col: 9.75rem;
   min-width: calc(var(--dsheet-first) + 6 * var(--dsheet-col));
 }
 .dsheet-row {
@@ -701,6 +842,7 @@ h4 {
   color: var(--fog);
   background: color-mix(in srgb, var(--lime) 16%, transparent);
 }
+.dsheet-head[data-selected="true"] > .font-mono { color: inherit; }
 .dsheet-colhead[data-selected="true"] { box-shadow: inset 0 -3px 0 var(--dsheet-accent, var(--lime)); }
 .dsheet-rowhead[data-selected="true"] { box-shadow: inset 3px 0 0 var(--lime); }
 .dsheet-cell {
@@ -756,6 +898,55 @@ h4 {
 .dsheet-cell.dsheet-ink[data-selected="true"] { outline-style: dashed; background: #000; }
 @media (prefers-reduced-motion: reduce) {
   .dsheet-cell { transition: none; }
+}
+/* Turning to another department. The old chapter lies on top and slides off with the logo's colors on its
+   edge, the way the loading screen lifts. The new chapter is already in place underneath and never moves. */
+.dsheet-book { position: relative; }
+.dsheet-book[data-turning] { overflow: clip; border-radius: 1.5rem; }
+.dsheet-page { transition: opacity 0.2s linear; }
+.dsheet-book[data-slow] .dsheet-page { opacity: 0.5; }
+.dsheet-page[data-leaving] {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  pointer-events: none;
+  animation: dsheet-turn 0.48s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+.dsheet-page[data-leaving]::after {
+  content: "";
+  position: absolute;
+  inset: 1.5rem 0 1.5rem auto;
+  width: 3px;
+  background: linear-gradient(180deg, var(--logo-edge));
+}
+.dsheet-book[data-turning="back"] > .dsheet-page[data-leaving] { --dsheet-turn: 101%; }
+.dsheet-book[data-turning="back"] > .dsheet-page[data-leaving]::after { inset-inline: 0 auto; }
+@keyframes dsheet-turn {
+  to { transform: translateX(var(--dsheet-turn, -101%)); }
+}
+/* Light or dark is the same page in other colors: a still copy of the old look is wiped off, the words stay put. */
+.dsheet-wipe { position: absolute; inset: 0; z-index: 1; overflow: clip; border-radius: 1.5rem; pointer-events: none; }
+.dsheet-wipe > *,
+.dsheet-wipe::after { animation: dsheet-wipe 0.48s cubic-bezier(0.76, 0, 0.24, 1) both; }
+.dsheet-wipe > * { height: 100%; }
+.dsheet-wipe > * :is(*, ::before, ::after) { animation: none !important; }
+.dsheet-wipe::after {
+  content: "";
+  position: absolute;
+  inset: 1.5rem 0;
+  background: linear-gradient(180deg, var(--logo-edge)) right / 3px 100% no-repeat;
+  animation-name: dsheet-wipe-edge;
+}
+.dsheet-wipe[data-to="back"] { --dsheet-wipe: inset(0 0 0 100%); --dsheet-edge: 100%; }
+.dsheet-wipe[data-to="back"]::after { background-position: left; }
+/* GN Commune is strictly black and white, so its pages carry no colored edge. */
+:is(.dsheet-page[data-leaving], .dsheet-wipe):has(> [data-brand="commune"])::after { --logo-edge: #fff, #fff; }
+@keyframes dsheet-wipe {
+  from { clip-path: inset(0); }
+  to { clip-path: var(--dsheet-wipe, inset(0 100% 0 0)); }
+}
+@keyframes dsheet-wipe-edge {
+  to { transform: translateX(var(--dsheet-edge, -100%)); }
 }
 
 /* Lenis smooth scroll (components SmoothScroll): let it own the easing instead of CSS. */

@@ -1,6 +1,7 @@
 /**
  * Synthesized UI sound effects (Web Audio API, no audio files).
  * SSR-safe: nothing touches window or AudioContext at module load.
+ * Silent until unlock(): no audio context exists before the visitor's first real gesture.
  */
 
 export type SfxKind =
@@ -25,6 +26,8 @@ interface Note {
 const STORAGE_KEY = 'gn-brand-sfx-muted'
 const MASTER_GAIN = 0.5
 const ATTACK = 0.005
+/** A browser may take a moment to wake the audio. Past this, the click is over and its sound is dropped. */
+const LATE_MS = 250
 const MIN_GAP_MS: Readonly<Record<SfxKind, number>> = {
   click: 45,
   nav: 60,
@@ -63,6 +66,7 @@ type AudioCtor = typeof AudioContext
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
+let unlocked = false
 let muted = false
 let mutedLoaded = false
 const lastPlayed: Partial<Record<SfxKind, number>> = {}
@@ -123,7 +127,7 @@ export function shouldPlay(kind: SfxKind, now: number, last: number | undefined)
 }
 
 function play(kind: SfxKind): void {
-  if (typeof window === 'undefined') return
+  if (typeof window === 'undefined' || !unlocked) return
   loadMuted()
   if (muted) return
   const now = performance.now()
@@ -136,11 +140,16 @@ function play(kind: SfxKind): void {
     const t0 = audio.currentTime + 0.005
     RECIPES[kind].forEach((note) => scheduleNote(audio, out, note, t0))
   }
-  if (audio.state === 'suspended') {
-    audio.resume().then(run, () => undefined)
-  } else {
+  if (audio.state === 'running') {
     run()
+    return
   }
+  audio.resume().then(
+    () => {
+      if (performance.now() - now < LATE_MS) run()
+    },
+    () => undefined,
+  )
 }
 
 function setMuted(next: boolean): void {
@@ -169,10 +178,12 @@ function isMuted(): boolean {
   return muted
 }
 
-/** Create or resume the shared context. Call from a user gesture. */
+/** Create or resume the shared context. Call it only from a gesture the browser accepts (see FxProvider). */
 function unlock(): void {
+  unlocked = true
+  if (isMuted()) return
   const audio = getContext()
-  if (audio && audio.state === 'suspended') audio.resume().catch(() => undefined)
+  if (audio && audio.state !== 'running') audio.resume().catch(() => undefined)
 }
 
 export const sfx = { play, setMuted, isMuted, unlock, subscribe } as const

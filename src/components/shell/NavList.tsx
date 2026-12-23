@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { BRANDS } from "@/content/brands";
 import { NAV_PARTS } from "@/content/nav";
 import type { NavSection } from "@/content/types";
-import { activeSection } from "@/lib/active-section";
 import { cn } from "@/lib/utils";
+import { useHereMarker } from "./useHereMarker";
 import { useActiveSection } from "./useScrollSpy";
 
 interface NavListProps {
@@ -20,39 +20,23 @@ function NavLink({ section, active, collapsed, onNavigate }: {
   readonly collapsed: boolean;
   readonly onNavigate?: () => void;
 }) {
-  const ref = useRef<HTMLAnchorElement>(null);
   const accent = BRANDS[section.brand].accent;
-
-  useEffect(() => {
-    if (active) ref.current?.scrollIntoView({ block: "nearest" });
-  }, [active]);
-
   return (
     <a
-      ref={ref}
       href={`#${section.id}`}
       data-sfx="nav"
+      data-here={active ? accent : undefined}
       title={collapsed ? `${section.num} ${section.title}` : undefined}
       aria-label={collapsed ? `${section.num} ${section.title}` : undefined}
       aria-current={active ? "location" : undefined}
-      onClick={() => {
-        activeSection.set(section.id);
-        onNavigate?.();
-      }}
+      onClick={onNavigate}
       className={cn(
-        "gn-nav-link group relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 transition-colors",
+        "gn-nav-link relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-[color-mix(in_srgb,#fff_6%,transparent)] hover:text-[var(--fog)]",
         collapsed && "justify-center px-1",
-        active
-          ? "bg-[color-mix(in_srgb,var(--lime)_10%,transparent)] text-[var(--fog)]"
-          : "text-[var(--fog-dim)] hover:bg-[color-mix(in_srgb,#fff_6%,transparent)] hover:text-[var(--fog)]",
+        active ? "text-[var(--fog)]" : "text-[var(--fog-dim)]",
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn("absolute left-0 top-2 bottom-2 w-0.5 rounded-full transition-opacity", active ? "opacity-100" : "opacity-0")}
-        style={{ background: accent }}
-      />
-      <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: accent, opacity: active ? 1 : 0.55 }} />
+      <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full opacity-55" style={{ background: accent }} />
       <span className="font-mono text-[0.6875rem] tracking-normal text-[var(--fog-dim)]">{section.num}</span>
       {collapsed ? null : <span className="truncate">{section.title}</span>}
     </a>
@@ -64,6 +48,7 @@ export default function NavList({ collapsed = false, onNavigate }: NavListProps)
   const current = useActiveSection();
   const instance = useId();
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
+  const { list, marker } = useHereMarker(current, collapsed ? "rail" : closed);
 
   function toggle(id: string) {
     setClosed((prev) => {
@@ -75,10 +60,13 @@ export default function NavList({ collapsed = false, onNavigate }: NavListProps)
   }
 
   return (
-    <nav aria-label="On this page" className="flex flex-col gap-4">
+    <nav ref={list} aria-label="On this page" className="relative flex flex-col gap-4">
+      <span ref={marker} aria-hidden="true" className="gn-here" />
       {NAV_PARTS.map((part) => {
         const open = collapsed || !closed.has(part.id);
         const listId = `navgroup-${instance}-${part.id}`;
+        // A closed group stands in for the section inside it.
+        const inside = open ? undefined : part.sections.find((section) => section.id === current);
         return (
           <div key={part.id}>
             {collapsed ? (
@@ -87,10 +75,11 @@ export default function NavList({ collapsed = false, onNavigate }: NavListProps)
               <button
                 type="button"
                 data-sfx="toggle"
+                data-here={inside ? BRANDS[inside.brand].accent : undefined}
                 aria-expanded={open}
                 aria-controls={listId}
                 onClick={() => toggle(part.id)}
-                className="gn-nav-link flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-[var(--lime)] hover:bg-[color-mix(in_srgb,#fff_6%,transparent)]"
+                className="gn-nav-link relative flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-[var(--lime)] hover:bg-[color-mix(in_srgb,#fff_6%,transparent)]"
               >
                 <span>
                   {part.label} <span className="text-[var(--fog-dim)]">{part.title}</span>

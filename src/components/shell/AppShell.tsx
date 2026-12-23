@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ToastHost } from "@/components/ui/Toast";
+import Announcer from "./Announcer";
 import BackToTop from "./BackToTop";
 import ReadingProgress from "./ReadingProgress";
 import SideNav from "./SideNav";
@@ -10,7 +10,7 @@ import { useScrollSpy } from "./useScrollSpy";
 
 /**
  * Page frame: sticky left nav (lg+), mobile top bar with drawer, reading progress,
- * back to top, toast host, and the content column (max 1200px). Mounts the scroll-spy.
+ * back to top, the spoken status line, and the content column (max 1200px). Mounts the scroll-spy.
  */
 export default function AppShell({ children }: { readonly children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -29,7 +29,7 @@ export default function AppShell({ children }: { readonly children: ReactNode })
         {children}
       </main>
       <BackToTop />
-      <ToastHost />
+      <Announcer />
     </div>
   );
 }

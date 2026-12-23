@@ -9,7 +9,10 @@ import { useActiveSection } from "./useScrollSpy";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** Locks scroll, traps focus in the drawer, closes on Escape and returns focus to the opener. */
+/**
+ * Locks scroll, traps focus in the drawer and closes on Escape. Focus goes back to the opener,
+ * unless a link in the drawer has just moved it to its section.
+ */
 function useDrawerBehavior(
   open: boolean,
   onClose: () => void,
@@ -46,7 +49,8 @@ function useDrawerBehavior(
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previous;
-      opening?.focus();
+      const at = document.activeElement;
+      if (!at || at === document.body || root?.contains(at)) opening?.focus();
     };
   }, [open, onClose, drawer, opener]);
 }

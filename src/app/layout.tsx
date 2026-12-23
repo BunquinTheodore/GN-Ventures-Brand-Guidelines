@@ -11,6 +11,7 @@ import {
   Poppins,
 } from "next/font/google";
 import FxProvider from "@/components/fx/FxProvider";
+import { GnLoader } from "@/components/gn/gn-loader";
 import "./globals.css";
 import { SmoothScroll } from "@/components/shell/SmoothScroll";
 
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={FONT_VARS} style={{ colorScheme: "dark" }}>
       <body>
+        <GnLoader />
         <SmoothScroll />
         <a href="#main" className="skip-link">
           Skip to content
