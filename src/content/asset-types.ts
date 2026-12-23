@@ -2,7 +2,8 @@ import type { BrandId } from "./types";
 
 /**
  * What a file is for. The first 14 values are the spec contract; "avatar",
- * "manifest" and "watermark" were added because the Downloads pack lists them.
+ * "manifest", "watermark" and "badge" were added because the Downloads pack lists
+ * them. A badge is the lockup cropped to its frame with a black inside.
  */
 export type AssetKind =
   | "primary"
@@ -10,6 +11,7 @@ export type AssetKind =
   | "mono-white"
   | "mono-ink"
   | "horizontal"
+  | "badge"
   | "square"
   | "mark"
   | "app-icon"
@@ -22,6 +24,8 @@ export type AssetKind =
   | "avatar"
   | "manifest"
   | "watermark";
+
+export type AssetSource = "original" | "master" | "derived";
 
 /** The background a file is designed to sit on (what to preview it over). */
 export type AssetBg = "dark" | "light" | "transparent";
@@ -40,14 +44,18 @@ export interface BrandAsset {
   readonly height?: number;
   readonly bytes: number;
   readonly bg: AssetBg;
-  /** "derived" files are never official: the UI must show a derived tag. */
-  readonly source: "original" | "derived";
+  /**
+   * "original" came from the owner or a live site. "master" is drawn from the one
+   * shared GN logo. "derived" was generated or traced for this guide and is never
+   * official. The UI must show the matching tag.
+   */
+  readonly source: AssetSource;
   /** Where the file came from, or how it was derived. */
   readonly provenance: string;
 }
 
 /** How trustworthy the vector situation is for a brand. */
-export type VectorStatus = "original" | "traced" | "placeholder";
+export type VectorStatus = "original" | "master" | "traced" | "placeholder";
 
 export interface BrandVectorStatus {
   readonly status: VectorStatus;
