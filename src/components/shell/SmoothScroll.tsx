@@ -118,7 +118,7 @@ export function SmoothScroll() {
     popped.current = false;
     // stop() cancels in-flight momentum; scrollTo alone returns early when its target already matches.
     lenis.current?.stop();
-    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
     if (!keep && target) target.scrollIntoView();
     // Also resets Lenis's own scroll target, or leftover momentum drags the new page down.
     const top = keep || target ? window.scrollY : 0;
